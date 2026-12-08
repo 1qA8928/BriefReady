@@ -2,7 +2,7 @@
 
 Scope clarity tool for freelancers and small teams. Paste a client message and BriefReady separates what is **confirmed**, **unclear**, and **missing** — every finding quoting the client's own words.
 
-## Run it
+## To Run it
 
 ```powershell
 cd briefready
