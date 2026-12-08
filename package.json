@@ -1,0 +1,10 @@
+{
+  "name": "briefready",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scope clarity tool for freelancers — paste a client message, see what is confirmed, unclear and missing.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-engine.cjs"
+  }
+}

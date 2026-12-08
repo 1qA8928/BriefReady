@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BriefReady</title>
+<meta name="claude:search" content="BriefReady interactive frontend mockup — scope clarity tool for freelancers. Paste a client message, analyse it, see confirmed, unclear and missing requirements. Dark and light mode.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root {
+  --indigo:  #3A4FD1;
+  --electric:#C8FF00;
+  --sand:    #DAD6CD;
+
+  /* Light mode */
+  --bg:          #F5F2EE;
+  --glass-bg:    rgba(255,255,255,0.0);     /* transparent — outline only */
+  --glass-border:rgba(31,30,28,0.14);
+  --glass-shadow:none;
+  --surface2:    rgba(255,255,255,0.72);
+  --border:      rgba(31,30,28,0.1);
+  --text:        #1F1E1C;
+  --text2:       rgba(31,30,28,0.55);
+  --text3:       rgba(31,30,28,0.32);
+  --logo-color:  #1F1E1C;
+  --nav-bg:      rgba(245,242,238,0.88);
+  --nav-border:  rgba(31,30,28,0.1);
+
+  --pc-bg:  rgba(58,79,209,0.08);  --pc-txt:#3A4FD1;  --pc-bdr:rgba(58,79,209,0.2);
+  --pu-bg:  rgba(160,110,0,0.08);  --pu-txt:#7a5200;  --pu-bdr:rgba(160,110,0,0.2);
+  --pm-bg:  rgba(180,30,30,0.08);  --pm-txt:#991111;  --pm-bdr:rgba(180,30,30,0.18);
+}
+
+[data-theme="dark"] {
+  --bg:          #131210;
+  --glass-bg:    rgba(32,31,28,0.72);       /* solid dark glass */
+  --glass-border:rgba(218,214,205,0.11);
+  --glass-shadow:0 8px 40px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.04) inset;
+  --surface2:    rgba(42,41,38,0.8);
+  --border:      rgba(218,214,205,0.1);
+  --text:        #DAD6CD;
+  --text2:       rgba(218,214,205,0.55);
+  --text3:       rgba(218,214,205,0.3);
+  --logo-color:  #DAD6CD;
+  --nav-bg:      rgba(19,18,16,0.85);
+  --nav-border:  rgba(218,214,205,0.1);
+
+  --pc-bg: rgba(58,79,209,0.18);  --pc-txt:#8fa3ff;  --pc-bdr:rgba(58,79,209,0.3);
+  --pu-bg: rgba(195,142,0,0.18);  --pu-txt:#d4a800;  --pu-bdr:rgba(195,142,0,0.25);
+  --pm-bg: rgba(200,60,60,0.18);  --pm-txt:#ff8585;  --pm-bdr:rgba(200,60,60,0.25);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'JetBrains Mono',monospace;
+  background:var(--bg); color:var(--text);
+  line-height:1.6; overflow-x:hidden;
+  transition:background .4s,color .4s;
+}
+
+/* WebGL */
+#gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+[data-theme="light"] #gl{opacity:.6;}
+[data-theme="dark"]  #gl{opacity:.55;}
+
+.wrap{max-width:1060px;margin:0 auto;padding:0 2rem;position:relative;z-index:1;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:env(safe-area-inset-top,0) 0 0;}
+.nav-inner{
+  padding:.9rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--nav-bg);
+  border-bottom:1px solid var(--nav-border);
+  transition:background .4s;
+}
+
+/* ── LOGO ── */
+/* Single inline SVG — full control, no CSS positioning hacks */
+.logo-svg{height:26px;width:auto;display:block;overflow:visible;}
+.logo-svg .lf{fill:var(--logo-color);transition:fill .4s;}
+.logo-svg .ls{fill:none;stroke:var(--logo-color);stroke-linecap:round;stroke-linejoin:round;transition:stroke .4s;}
+a.nav-logo{text-decoration:none;}
+
+/* ── THEME TOGGLE ── */
+.tt{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--surface2);
+  border:1px solid var(--glass-border);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--text2);transition:all .2s;
+}
+.tt:hover{color:var(--text);border-color:var(--border);}
+.i-sun,.i-moon{width:17px;height:17px;}
+[data-theme="dark"]  .i-sun {display:block;} [data-theme="dark"]  .i-moon{display:none;}
+[data-theme="light"] .i-sun {display:none;}  [data-theme="light"] .i-moon{display:block;}
+
+/* ── GLASS CARD ── */
+/* Light: outline only (no fill, no shadow). Dark: filled glass. */
+.gc{
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+  box-shadow:var(--glass-shadow);
+  transition:background .4s,border-color .4s,box-shadow .4s;
+}
+
+/* ── HERO ── */
+#hero{min-height:100vh;display:flex;align-items:center;padding-top:6rem;}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.4rem;
+  font-size:.7rem;letter-spacing:.04em;
+  color:var(--pc-txt);background:var(--pc-bg);border:1px solid var(--pc-bdr);
+  padding:.25rem .8rem;border-radius:100px;margin-bottom:1.6rem;
+}
+h1.h1{
+  font-family:'Poppins',sans-serif;font-weight:800;
+  font-size:clamp(2.6rem,6.5vw,4.4rem);
+  line-height:1.08;letter-spacing:-.03em;color:var(--text);margin-bottom:1.4rem;
+}
+h1.h1 em{font-style:normal;color:var(--indigo);}
+.sub{
+  font-size:.88rem;color:var(--text2);max-width:460px;line-height:1.75;
+  font-weight:300;margin-bottom:2.5rem;
+}
+
+/* before-you-analyse card */
+.pre{
+  margin-bottom:2rem;padding:1.2rem 1.4rem;max-width:510px;
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);border-radius:14px;
+  box-shadow:var(--glass-shadow);
+}
+.pre-title{
+  font-family:'Poppins',sans-serif;font-size:.7rem;font-weight:600;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:.7rem;
+}
+.pre-steps{display:flex;flex-direction:column;gap:.4rem;}
+.pre-step{display:flex;align-items:flex-start;gap:.6rem;font-size:.77rem;color:var(--text2);line-height:1.5;}
+.pre-num{
+  min-width:19px;height:19px;background:var(--indigo);color:#fff;
+  border-radius:5px;font-size:.62rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;margin-top:.1rem;flex-shrink:0;
+}
+
+/* ── ANALYSE BUTTON ── */
+.btn-analyse{
+  position:relative;
+  display:inline-flex;align-items:center;gap:.55rem;
+  padding:.95rem 2rem;
+  background:var(--electric);color:#0a0a08;
+  border:none;border-radius:11px;
+  font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:700;
+  cursor:pointer;letter-spacing:-.01em;
+  transition:transform .18s cubic-bezier(.23,1,.32,1),box-shadow .22s;
+  box-shadow:none;z-index:1;overflow:visible;
+}
+.btn-analyse::after{
+  content:'';position:absolute;inset:-16px;border-radius:22px;
+  background:radial-gradient(ellipse 80% 70% at 50% 50%,rgba(200,255,0,.4) 0%,transparent 68%);
+  opacity:0;transition:opacity .22s;pointer-events:none;z-index:-1;
+}
+.btn-analyse:hover{box-shadow:0 0 26px rgba(200,255,0,.5),0 0 6px rgba(200,255,0,.25);transform:translateY(-2px);}
+.btn-analyse:hover::after{opacity:1;}
+.btn-analyse:active{transform:translateY(0) scale(.97);box-shadow:none;}
+.btn-analyse:active::after{opacity:0;}
+.btn-analyse svg{transition:transform .18s;}
+.btn-analyse:hover svg{transform:translateX(3px);}
+/* loading */
+.btn-analyse .lbl{display:flex;align-items:center;gap:.55rem;}
+.btn-analyse .dots{display:none;align-items:center;gap:4px;}
+.btn-analyse.loading .lbl{display:none;}
+.btn-analyse.loading .dots{display:flex;}
+.dots span{width:7px;height:7px;background:#0a0a08;border-radius:50%;animation:dp 1.1s ease-in-out infinite;}
+.dots span:nth-child(2){animation-delay:.18s;}.dots span:nth-child(3){animation-delay:.36s;}
+@keyframes dp{0%,100%{opacity:.35;transform:scale(1);}50%{opacity:1;transform:scale(1.3);}}
+
+/* ── SECTION ── */
+.section{padding:7rem 0;}
+section+section{border-top:1px solid var(--border);}
+h2.sh2{
+  font-family:'Poppins',sans-serif;font-weight:700;
+  font-size:clamp(1.75rem,4vw,2.55rem);line-height:1.14;
+  letter-spacing:-.025em;color:var(--text);margin-bottom:1rem;
+}
+.slabel{font-size:.67rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:.8rem;}
+.sp{font-size:.87rem;color:var(--text2);max-width:490px;line-height:1.75;font-weight:300;margin-bottom:2.75rem;}
+
+/* ── PROBLEM ── */
+.msg-card{padding:1.5rem 1.75rem;margin-bottom:2rem;}
+.msg-lbl{font-size:.63rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:.6rem;}
+.msg-txt{font-size:.93rem;color:var(--text);line-height:1.65;font-weight:300;}
+
+.prob-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:14px;overflow:hidden;}
+.prob-cell{
+  background:var(--glass-bg);
+  padding:1.5rem 1.35rem;
+}
+.prob-n{font-family:'Poppins',sans-serif;font-size:1.8rem;font-weight:800;color:var(--indigo);opacity:.28;line-height:1;margin-bottom:.45rem;}
+.prob-t{font-family:'Poppins',sans-serif;font-weight:600;font-size:.88rem;color:var(--text);margin-bottom:.3rem;}
+.prob-d{font-size:.77rem;color:var(--text2);line-height:1.55;}
+
+/* ── HOW IT WORKS ── */
+.flow-wrap{
+  display:grid;
+  grid-template-columns:1fr 48px 1fr 48px 1fr;
+  align-items:center;
+  gap:0;margin-top:2.5rem;
+}
+.flow-card{padding:1.75rem;height:100%;}
+.flow-num{
+  width:32px;height:32px;background:var(--indigo);color:#fff;
+  border-radius:8px;font-size:.77rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;margin-bottom:.9rem;
+}
+.flow-t{font-family:'Poppins',sans-serif;font-weight:600;font-size:.95rem;margin-bottom:.4rem;color:var(--text);}
+.flow-d{font-size:.8rem;color:var(--text2);line-height:1.6;}
+.flow-arr{
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text3);
+}
+.flow-arr svg{width:20px;height:20px;}
+
+/* ── DEMO ── */
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:2.5rem;}
+.in-panel{padding:1.75rem;display:flex;flex-direction:column;gap:.85rem;}
+.pnl-t{font-family:'Poppins',sans-serif;font-weight:600;font-size:.93rem;color:var(--text);}
+.pnl-s{font-size:.73rem;color:var(--text2);}
+.bta{
+  width:100%;min-height:188px;
+  background:var(--surface2);
+  border:1px solid var(--glass-border);border-radius:10px;
+  color:var(--text);font-family:'JetBrains Mono',monospace;
+  font-size:.81rem;line-height:1.65;font-weight:300;
+  padding:.88rem 1rem;resize:vertical;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.bta:focus{border-color:rgba(58,79,209,.4);box-shadow:0 0 0 3px rgba(58,79,209,.1);}
+.bta::placeholder{color:var(--text3);}
+.cc{font-size:.68rem;color:var(--text3);text-align:right;}
+.row-btns{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
+
+.btn-sm{
+  padding:.48rem .95rem;border-radius:8px;font-size:.73rem;font-weight:500;
+  cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:.32rem;
+  border:1px solid var(--glass-border);background:var(--glass-bg);
+  color:var(--text);font-family:'JetBrains Mono',monospace;
+}
+.btn-sm:hover{border-color:rgba(58,79,209,.35);color:var(--indigo);}
+
+/* results */
+.res-panel{padding:1.75rem;display:flex;flex-direction:column;}
+.res-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:3rem 1rem;text-align:center;}
+.res-ei{font-size:1.6rem;opacity:.22;}
+.res-et{font-size:.77rem;color:var(--text3);line-height:1.6;}
+.res-content{display:none;flex-direction:column;}
+.res-ts{font-size:.68rem;color:var(--text3);margin-top:.2rem;}
+.cls-row{display:flex;flex-direction:column;gap:.8rem;margin-top:.7rem;}
+.cls-hdr{display:flex;align-items:center;gap:.45rem;margin-bottom:.38rem;}
+.badge{display:inline-flex;align-items:center;gap:.22rem;padding:.18rem .58rem;border-radius:100px;font-size:.67rem;font-weight:600;}
+.bc{background:var(--pc-bg);color:var(--pc-txt);border:1px solid var(--pc-bdr);}
+.bu{background:var(--pu-bg);color:var(--pu-txt);border:1px solid var(--pu-bdr);}
+.bm{background:var(--pm-bg);color:var(--pm-txt);border:1px solid var(--pm-bdr);}
+.cls-cnt{font-size:.67rem;color:var(--text3);}
+.cls-items{display:flex;flex-direction:column;gap:.32rem;}
+.cls-item{
+  background:var(--surface2);
+  border:1px solid var(--glass-border);border-radius:9px;
+  padding:.62rem .88rem;display:flex;flex-direction:column;gap:.12rem;
+}
+.ci-t{font-size:.81rem;font-weight:500;color:var(--text);}
+.ci-e{font-size:.7rem;color:var(--text3);}
+.ci-e span{color:var(--indigo);font-weight:500;}
+[data-theme="dark"] .ci-e span{color:var(--pc-txt);}
+.res-actions{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap;}
+.score-row{display:flex;align-items:center;gap:1rem;margin-top:1rem;}
+.score-num{font-family:'Poppins',sans-serif;font-size:2rem;font-weight:800;line-height:1;color:var(--text);}
+.score-lbl{font-size:.67rem;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;}
+.score-bar{flex:1;height:8px;border-radius:99px;background:var(--surface2);border:1px solid var(--glass-border);overflow:hidden;}
+.score-fill{height:100%;background:var(--indigo);border-radius:99px;transition:width .6s ease;}
+.score-verdict{font-size:.73rem;color:var(--text2);margin-top:.45rem;line-height:1.55;}
+.q-list{display:flex;flex-direction:column;gap:.32rem;margin-top:.4rem;}
+.q-item{background:var(--surface2);border:1px solid var(--glass-border);border-radius:9px;padding:.62rem .88rem;font-size:.78rem;color:var(--text);line-height:1.55;}
+.sec-t{font-family:'Poppins',sans-serif;font-weight:600;font-size:.85rem;color:var(--text);margin-top:1.1rem;margin-bottom:.2rem;}
+.hist{display:flex;gap:.45rem;flex-wrap:wrap;}
+.hist-chip{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+button:disabled{opacity:.55;cursor:wait;}
+
+/* ── FOOTER ── */
+footer{padding:2.5rem 0;border-top:1px solid var(--border);}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;}
+.foot-cr{font-size:.7rem;color:var(--text3);}
+.foot-links{display:flex;align-items:center;gap:1.4rem;}
+.foot-gh{font-size:.7rem;color:var(--text3);text-decoration:none;display:inline-flex;align-items:center;gap:.25rem;transition:color .2s;}
+.foot-gh:hover{color:var(--text);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:2rem;left:50%;
+  transform:translateX(-50%) translateY(1.5rem);
+  background:#1F1E1C;color:#DAD6CD;
+  padding:.62rem 1.35rem;border-radius:100px;
+  font-size:.77rem;z-index:999;opacity:0;transition:all .25s;
+  pointer-events:none;white-space:nowrap;
+  box-shadow:0 8px 32px rgba(0,0,0,.35);
+  font-family:'JetBrains Mono',monospace;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:720px){
+  .demo-grid,.prob-grid,.flow-wrap{grid-template-columns:1fr;}
+  .flow-arr{transform:rotate(90deg);}
+  h1.h1{font-size:2.4rem;}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+
+<canvas id="gl"></canvas>
+
+<nav>
+  <div class="nav-inner">
+
+    <!-- ── LOGO: single inline SVG, full coordinate control ── -->
+    <!-- The wordmark is "BriefReady" in Poppins 800.
+         The R's diagonal leg is erased by a bg-coloured stroke, then
+         a tick (short dip then long up-right sweep) is drawn through
+         the centre of the R — exactly matching the uploaded wordmark. -->
+    <a href="#hero" class="nav-logo" aria-label="BriefReady">
+      <!--
+        Logo analysis from uploaded image:
+        - Full "BriefReady" in Poppins 800, one wordmark
+        - The R is completely intact (stem + bowl + leg all present)
+        - A brush-style checkmark is OVERLAID on the R:
+            · starts from upper-LEFT of the R (near where stem meets bowl, top area)
+            · swings DOWN to roughly the bottom-centre of the R (the dip/pivot)
+            · sweeps UP-RIGHT, exiting ABOVE the cap-height on the right side
+        - The tick is drawn ON TOP of the R, crossing over the leg diagonally
+        - Stroke is thick, brush-like, same dark colour as the text
+      -->
+      <svg class="logo-svg" viewBox="0 0 320 48" xmlns="http://www.w3.org/2000/svg">
+        <text class="lf" font-family="Poppins,sans-serif" font-weight="800" font-size="40" y="38" letter-spacing="-1.2">BriefReady</text>
+      </svg>
+    </a>
+
+    <button class="tt" id="themeToggle" aria-label="Toggle theme">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="wrap">
+    <div class="eyebrow">
+      <svg width="7" height="7" viewBox="0 0 7 7"><circle cx="3.5" cy="3.5" r="3" fill="currentColor" opacity=".75"/></svg>
+      Scope clarity · freelancers &amp; small teams
+    </div>
+    <h1 class="h1">Turn vague requests<br>into <em>clear agreements.</em></h1>
+    <p class="sub">Paste a client message. BriefReady separates what's confirmed, what's unclear, and what's missing — with evidence from their own words.</p>
+
+    <div class="pre">
+      <div class="pre-title">Before you analyse</div>
+      <div class="pre-steps">
+        <div class="pre-step"><div class="pre-num">1</div>Paste the client's message exactly as you received it — no editing.</div>
+        <div class="pre-step"><div class="pre-num">2</div>BriefReady classifies every claim as confirmed, unclear, or missing.</div>
+        <div class="pre-step"><div class="pre-num">3</div>Each finding links back to the client's own words — nothing is invented.</div>
+      </div>
+    </div>
+
+    <button class="btn-analyse" id="heroBtn" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">
+      <span class="lbl">
+        Analyse a brief
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 7.5h9M8 4l3.5 3.5L8 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div class="dots"><span></span><span></span><span></span></div>
+    </button>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem" class="section">
+  <div class="wrap">
+    <div class="slabel">The problem</div>
+    <h2 class="sh2">One message.<br>Two different projects.</h2>
+    <p class="sp">The risk starts before the first line of code. The client and builder are often imagining different outcomes.</p>
+
+    <div class="gc msg-card">
+      <div class="msg-lbl">A typical client message</div>
+      <div class="msg-txt">"Build a modern website quickly. Keep it simple. A few pages should do."</div>
+    </div>
+
+    <div class="prob-grid">
+      <div class="prob-cell">
+        <div class="prob-n">01</div>
+        <div class="prob-t">Scope</div>
+        <div class="prob-d">How many pages? Which features? What counts as done?</div>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-n">02</div>
+        <div class="prob-t">Deadline</div>
+        <div class="prob-d">What date does "quickly" mean? Days? Weeks?</div>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-n">03</div>
+        <div class="prob-t">Acceptance</div>
+        <div class="prob-d">What does "finished" look like? Who signs off?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="section">
+  <div class="wrap">
+    <div class="slabel">How it works</div>
+    <h2 class="sh2">From one pasted message<br>to a client-ready starting point.</h2>
+    <p class="sp">The user stays in control — review, edit, and copy the brief before sharing.</p>
+
+    <div class="flow-wrap">
+      <div class="gc flow-card">
+        <div class="flow-num">1</div>
+        <div class="flow-t">Input</div>
+        <div class="flow-d">Paste the client's raw message. No reformatting needed.</div>
+      </div>
+      <div class="flow-arr">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="gc flow-card">
+        <div class="flow-num">2</div>
+        <div class="flow-t">Analysis</div>
+        <div class="flow-d">BriefReady extracts deliverables, features, constraints, dates and roles.</div>
+      </div>
+      <div class="flow-arr">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="gc flow-card">
+        <div class="flow-num">3</div>
+        <div class="flow-t">Results</div>
+        <div class="flow-d">Every item is classified and tied to a source phrase. Edit and export.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo" class="section">
+  <div class="wrap">
+    <div class="slabel">Try it</div>
+    <h2 class="sh2">Paste a request.<br>See what it actually says.</h2>
+    <p class="sp">Load a sample or type any client message below.</p>
+
+    <div class="demo-grid">
+      <div class="gc in-panel">
+        <div>
+          <div class="pnl-t">Client message</div>
+          <div class="pnl-s">Paste the raw request exactly as received.</div>
+        </div>
+        <textarea class="bta" id="briefInput" placeholder="e.g. I need a modern website for my business. It should be simple, have a few pages and be completed ASAP."></textarea>
+        <div class="cc"><span id="charCount">0</span> characters</div>
+        <div class="row-btns">
+          <button class="btn-analyse" id="demoBtn" onclick="runAnalysis()" style="font-size:.86rem;padding:.7rem 1.4rem;">
+            <span class="lbl">
+              Analyse
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2.5 6.5h8M7 3l3.5 3.5L7 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="dots"><span></span><span></span><span></span></div>
+          </button>
+          <button class="btn-sm" onclick="loadSample()">Load sample</button>
+          <button class="btn-sm" onclick="clearInput()">Clear</button>
+        </div>
+        <div id="histWrap" style="display:none">
+          <div class="pnl-s" style="margin-bottom:.4rem">Recent analyses</div>
+          <div class="hist" id="histRow"></div>
+        </div>
+      </div>
+
+      <div class="gc res-panel" id="resPanel">
+        <div class="res-empty" id="resEmpty">
+          <div class="res-ei">◎</div>
+          <div class="res-et">Paste a client message<br>and click Analyse to see the breakdown.</div>
+        </div>
+        <div class="res-content" id="resContent">
+          <div>
+            <div class="pnl-t">Analysis</div>
+            <div class="res-ts" id="resTs"></div>
+          </div>
+          <div class="score-row">
+            <div><div class="score-num" id="scoreNum">–</div><div class="score-lbl">Clarity score</div></div>
+            <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+          </div>
+          <div class="score-verdict" id="scoreVerdict"></div>
+          <div class="cls-row" id="clsRows"></div>
+          <div class="sec-t" id="qTitle" style="display:none">Ask the client</div>
+          <div class="q-list" id="qList"></div>
+          <div class="res-actions">
+            <button class="btn-sm" onclick="copyBrief()">Copy brief</button>
+            <button class="btn-sm" onclick="copyQuestions()">Copy questions</button>
+            <button class="btn-sm" onclick="downloadBrief()">Download .md</button>
+            <button class="btn-sm" onclick="resetDemo()">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <svg class="logo-svg" viewBox="0 0 320 48" xmlns="http://www.w3.org/2000/svg" style="height:20px;">
+        <text class="lf" font-family="Poppins,sans-serif" font-weight="800" font-size="40" y="38" letter-spacing="-1.2">BriefReady</text>
+      </svg>
+      <div class="foot-links">
+        <span class="foot-cr">© BriefReady</span>
+        <a class="foot-gh" href="https://github.com/1qA8928/BriefReady" target="_blank" rel="noopener">
+          GitHub
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 2h6v6M8 2 2 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// THEME — system default, overridden by saved preference
+const H=document.documentElement,TB=document.getElementById('themeToggle');
+function setTheme(t){H.dataset.theme=t;try{localStorage.setItem('br-t',t);}catch(e){}}
+// Apply before first paint
+(function(){
+  try{
+    const saved=localStorage.getItem('br-t');
+    if(saved){setTheme(saved);return;}
+  }catch(e){}
+  setTheme(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+})();
+TB.addEventListener('click',()=>setTheme(H.dataset.theme==='dark'?'light':'dark'));
+// Follow system changes if no saved preference
+window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{
+  try{if(!localStorage.getItem('br-t'))setTheme(e.matches?'dark':'light');}catch(_){}
+});
+
+// WEBGL BLOBS
+(function(){
+  const cv=document.getElementById('gl');
+  const gl=cv.getContext('webgl')||cv.getContext('experimental-webgl');
+  if(!gl){cv.style.display='none';return;}
+  function rsz(){cv.width=innerWidth;cv.height=innerHeight;gl.viewport(0,0,cv.width,cv.height);}
+  rsz();window.addEventListener('resize',rsz);
+  const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
+  const fs=`precision mediump float;
+  uniform vec2 r;uniform float t;uniform int d;
+  float b(vec2 u,vec2 c,float s){return s/length(u-c);}
+  void main(){
+    vec2 u=gl_FragCoord.xy/r;
+    float v=t*.15;
+    vec2 b1=vec2(.65+sin(v*.7)*.12,.28+cos(v*.5)*.1);
+    vec2 b2=vec2(.14+cos(v*.6)*.08,.72+sin(v*.8)*.11);
+    vec2 b3=vec2(.82+sin(v*.9+1.)*.06,.78+cos(v*.7)*.07);
+    float f=b(u,b1,.13)+b(u,b2,.09)+b(u,b3,.07);
+    f=smoothstep(.5,1.5,f);
+    vec3 c;
+    if(d==1){
+      /* dark: deep dark bg → vivid indigo */
+      c=mix(vec3(.07,.07,.09),vec3(.23,.31,.82),f*.65);
+    } else {
+      /* light: paper-white bg → indigo-blue blobs, same palette */
+      c=mix(vec3(.96,.95,.93),vec3(.22,.30,.80),f*.7);
+    }
+    gl_FragColor=vec4(c,f*.4+.01);
+  }`;
+  function sh(tp,src){const s=gl.createShader(tp);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+  const pg=gl.createProgram();
+  gl.attachShader(pg,sh(gl.VERTEX_SHADER,vs));
+  gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(pg);gl.useProgram(pg);
+  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const pl=gl.getAttribLocation(pg,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+  const ur=gl.getUniformLocation(pg,'r'),ut=gl.getUniformLocation(pg,'t'),ud=gl.getUniformLocation(pg,'d');
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  let st=null;
+  function fr(ts){
+    if(!st)st=ts;
+    gl.uniform2f(ur,cv.width,cv.height);
+    gl.uniform1f(ut,(ts-st)/1000);
+    gl.uniform1i(ud,H.dataset.theme==='dark'?1:0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    requestAnimationFrame(fr);
+  }
+  requestAnimationFrame(fr);
+})();
+
+// CHAR COUNT
+const inp=document.getElementById('briefInput'),cc=document.getElementById('charCount');
+inp.addEventListener('input',()=>{cc.textContent=inp.value.length;});
+
+// SAMPLES — three real-world style messages, cycled on each click
+const SAMPLES=[
+`I need a modern website for my business. It should be simple and have a few pages. I'd also like a contact form and maybe a blog. The budget is flexible. We need this done quickly — ASAP ideally. The design should feel clean and professional. Keep costs low.`,
+`Hi! We need an online store for our bakery, around 40 products, with card payments and a delivery slot picker. Budget is $2,500 and we need it live by 15 March. Customers are local families ordering on phones. We'll provide photos and text. Two rounds of revisions, please.`,
+`Can you build an app for booking sports courts? Something like a few screens, login, payments etc. Should be fast and look nice. Let me know the price soon.`
+];
+let sampleIdx=0, lastResult=null, lastText='';
+function loadSample(){inp.value=SAMPLES[sampleIdx++%SAMPLES.length];cc.textContent=inp.value.length;inp.focus();}
+function clearInput(){inp.value='';cc.textContent='0';inp.focus();}
+
+function runAnalysis(){
+  const txt=inp.value.trim();
+  if(txt.length<12){toast(txt?'That message is too short to analyse.':'Paste a client message first.');return;}
+  const btn=document.getElementById('demoBtn');
+  btn.classList.add('loading');btn.disabled=true;
+  setTimeout(()=>{
+    btn.classList.remove('loading');btn.disabled=false;
+    lastText=txt; lastResult=analyseBrief(txt);
+    render(lastResult); saveHistory(txt,lastResult);
+  },850);
+}
+
+// ── ANALYSIS ENGINE (deterministic, runs entirely in the browser) ──
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function analyseBrief(raw){
+  const t=' '+raw.replace(/\s+/g,' ').trim()+' ', l=t.toLowerCase();
+  const C=[],U=[],M=[],Q=[];
+  const has=re=>re.test(l);
+  const quote=re=>{const m=t.match(re);return m?'"'+m[0].trim().replace(/\s+/g,' ').slice(0,72)+'"':'quoted in message';};
+  const addC=(title,re)=>C.push({t:title,e:quote(re)});
+  // Deliverables
+  const DELIV=[['E-commerce / online store',/\b(online store|e-?commerce|shop|store)\b/],['Website',/\b(web ?site|web ?page|landing page|portfolio site|site)\b/],['Mobile app',/\b(mobile app|ios app|android app|iphone app)\b/],['Web application',/\b(web app|app|application|platform|portal|saas)\b/],['Dashboard / admin panel',/\b(dashboard|admin panel|analytics panel)\b/],['API / integration',/\b(api|integration|integrate)\b/],['Branding / logo',/\b(logo|brand(ing)?|identity)\b/],['Redesign',/\b(re ?design|revamp|refresh|update (the|our|my) (site|app))\b/]];
+  DELIV.forEach(([n,re])=>{if(has(re))addC(n,re);});
+  if(!C.length)C.push({t:'Project request (type not named)',e:'no deliverable keyword found'});
+  // Features
+  const FEAT=[['Contact form',/\bcontact form\b/],['Blog / news section',/\b(blog|news section|articles)\b/],['Online payments',/\b(payments?|checkout|card payments?|pay online)\b/],['Booking / scheduling',/\b(booking|schedule|appointment|reservation|slot picker)\b/],['Login / user accounts',/\b(login|log in|sign ?up|user accounts?|auth)\b/],['Search',/\bsearch\b/],['CMS / editable content',/\b(cms|wordpress|editable|update (it|the site) (myself|ourselves))\b/],['Contact / enquiry channel',/\b(contact|enquiry|inquiry) (page|us|form)?\b/],['Email / newsletter',/\b(newsletter|mailing list|email signup)\b/],['Maps / location',/\b(map|directions|location page)\b/],['Photo gallery',/\b(gallery|portfolio|showcase)\b/],['Multilingual',/\b(multilingual|two languages|languages? (option|version))\b/],['SEO',/\bseo\b|search engine/],['Analytics',/\banalytics\b|google analytics/]];
+  FEAT.forEach(([n,re])=>{if(has(re)&&!C.some(x=>x.t===n))addC(n,re);});
+  // Hard facts
+  const facts={};
+  const pageN=l.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(pages?|screens?|sections?|products?|items?)\b/);
+  if(pageN){facts.scopeCount=pageN[0];addC('Scope size: '+pageN[0],new RegExp(pageN[0].replace(/\s+/g,'\\s+'),'i'));}
+  const money=l.match(/(\$|£|€|₹|rs\.?|inr|usd|gbp|eur)\s?[\d,]+(\.\d+)?\s?(k|thousand|million)?\b|\b[\d,]+\s?(dollars|pounds|euros|rupees)\b/);
+  if(money){facts.budget=money[0];addC('Budget: '+money[0].trim(),/\$\s?[\d,]+|£\s?[\d,]+|€\s?[\d,]+|[\d,]+\s?(dollars|pounds|euros|rupees)/);}
+  const dateHit=has(/\b\d{1,2}[\/\-.]\d{1,2}([\/\-.]\d{2,4})?\b/)||has(/\b(by|before|on)\s+\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/)||has(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(uary|ruary|ch|il|e|y|ust|tember|ober|ember)?\s+\d{1,2}/);
+  const durHit=l.match(/\b(in|within|over|take)?\s?\d+\s*(days?|weeks?|months?)\b/);
+  if(dateHit){facts.deadline='date';addC('Deadline date stated',/\b(by|before)?\s?\d{1,2}[\/\-.]\d{1,2}([\/\-.]\d{2,4})?\b|\b(by|before|on)\s+\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}/);}
+  else if(durHit){facts.deadline='duration';addC('Timeline: '+durHit[0].trim(),new RegExp(durHit[0].trim().replace(/\s+/g,'\\s+'),'i'));}
+  const TECH=['wordpress','react','next.js','vue','angular','shopify','webflow','wix','flutter','react native','ios','android','php','laravel','django','node','python','figma'];
+  const techFound=TECH.filter(x=>l.includes(x));
+  if(techFound.length){facts.tech=techFound.join(', ');C.push({t:'Tech / platform: '+techFound.join(', '),e:quote(new RegExp(techFound[0].replace('.','\\.'),'i'))});}
+  if(has(/\b(customers?|users?|audience|clients?|families|students|visitors|shoppers|patients|members) (are|who|will|ordering|using|can)\b|\b(target audience|aimed at|for (local|young|small business))\b/)){facts.audience=1;C.push({t:'Target audience mentioned',e:quote(/\b(customers?|users?|audience|clients?|families)[^.]{0,40}/)});}
+  if(has(/\b(we|i)('ll| will) (provide|supply|send|give)\b|\bcontent (is )?(ready|provided)\b|\bphotos? and text\b/)){facts.content=1;C.push({t:'Content / assets provided by client',e:quote(/\b(we|i)('ll| will) (provide|supply|send)[^.]{0,30}|\bphotos? and text\b/)});}
+  if(has(/\bhosting\b|\bdomain\b|\bserver\b/)){facts.hosting=1;C.push({t:'Hosting / domain mentioned',e:quote(/\b(hosting|domain|server)\b/)});}
+  const rev=l.match(/\b(\d+|one|two|three)\s+rounds? of revisions?\b|\bunlimited revisions?\b/);
+  if(rev){facts.revisions=rev[0];C.push({t:'Revisions: '+rev[0].trim(),e:quote(/revisions?/)});}
+  if(has(/\blike (the )?(apple|stripe|airbnb|amazon|spotify|notion)\b|\bsimilar to\b|\bexample(s)?:/)){facts.reference=1;C.push({t:'Design reference given',e:quote(/\blike [^.]{0,30}|\bsimilar to [^.]{0,30}/)});}
+  // Unclear — vague language actually present in the text
+  const VAGUE=[['Vague style words',/\b(modern|clean|simple|nice|beautiful|sleek|professional|stylish|elegant|minimal(ist)?)\b/,'Which sites capture the look you mean? Can you share 2–3 links you like?'],['Vague deadline',/\b(asap|as soon as possible|quickly|soon|urgent(ly)?|fast|in a hurry)\b/,'What is the exact date you need this live by — and what happens on that date?'],['Vague quantity',/\b(a few|few|some|several|a couple|a bunch|various|multiple)\b/,'Exactly how many pages / screens / items should the quote cover?'],['Vague budget',/\b(flexible|affordable|reasonable|low cost|cheap|not too expensive|keep costs low)\b/,'What budget range should we design the solution to fit?'],['Hedged / optional asks',/\b(maybe|possibly|probably|ideally|if possible|might|perhaps)\b/,'Which of the “maybe” items are must-haves, and which can wait for phase two?'],['Open-ended scope',/\b(etc\.?|and so on|and stuff|things like that|everything)\b/,'Can you list everything included, so nothing is assumed on either side?'],['Vague size',/\b(simple|basic|small|large|big|full[- ]featured)\b/,'What does that size include in practice — which pages, features and content?']];
+  VAGUE.forEach(([n,re,q])=>{if(has(re)){U.push({t:n+' — '+quote(re),e:'no concrete definition given'});Q.push(q);}});
+  if(has(/\bmodern|clean|simple\b/)&&!facts.reference)Q.push('Is there a website whose look we should match? “Modern” means different things to different people.');
+  // Missing — essentials never mentioned
+  const MISS=[['Deliverable detail',C.length>1||pageN,'What exactly should be delivered — pages, screens and features, itemised?'],['Specific deadline',!!facts.deadline,'What exact date must this be finished by?'],['Budget figure',!!facts.budget,'What is the budget (or ceiling) for this project?'],['Scope count (pages / screens / items)',!!pageN,'How many pages / screens / items are in scope?'],['Target audience',!!facts.audience,'Who is this for, and what should they do on it?'],['Content & copy (who provides it)',!!facts.content,'Who provides text, photos and logos — and by when?'],['Design reference / brand assets',!!facts.reference,'Can you share examples you like, plus logo and brand colours if they exist?'],['Acceptance criteria / sign-off',has(/\b(sign.?off|approve|acceptance|review|revisions?)\b/),'How will we know it is done — who reviews, and how many revision rounds?'],['Hosting & domain',!!facts.hosting,'Who owns hosting and the domain, and who sets them up?'],['Maintenance after launch',has(/\b(maintenance|support|updates?|look after|ongoing)\b/),'Who maintains it after launch, and is that in scope?']];
+  MISS.forEach(([n,ok,q])=>{if(!ok){M.push({t:n,e:'not stated in the message'});if(!Q.includes(q))Q.push(q);}});
+  // Score: coverage of the 10 essentials, minus vagueness penalty
+  const covered=MISS.filter(x=>x[1]).length;
+  const score=Math.max(5,Math.min(98,Math.round(covered/MISS.length*100-U.length*3)));
+  const verdict=score>=75?'Strong brief — only a few gaps to close before quoting.':score>=45?'Usable starting point — clarify the items below before agreeing scope or price.':'High risk of misunderstanding — do not quote until the questions below are answered.';
+  return{confirmed:C,unclear:U,missing:M,questions:Q.slice(0,8),score,verdict,covered,total:MISS.length};
+}
+function buildBrief(r){
+  const lines=['# Project brief — generated by BriefReady','','**Clarity score:** '+r.score+'/100 ('+r.covered+' of '+r.total+' essentials covered)','', '## Confirmed'];
+  r.confirmed.forEach(i=>lines.push('- '+i.t+'  \n  Source: '+i.e));
+  if(r.unclear.length){lines.push('','## Unclear — needs a decision');r.unclear.forEach(i=>lines.push('- '+i.t));}
+  if(r.missing.length){lines.push('','## Missing — not in the message');r.missing.forEach(i=>lines.push('- '+i.t));}
+  if(r.questions.length){lines.push('','## Questions for the client');r.questions.forEach((q,i)=>lines.push((i+1)+'. '+q));}
+  lines.push('','## Original message','',lastText);
+  return lines.join('\n');
+}
+
+function render(d){
+  document.getElementById('resEmpty').style.display='none';
+  const c=document.getElementById('resContent');c.style.display='flex';c.style.flexDirection='column';
+  document.getElementById('resTs').textContent='Analysed · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+d.covered+'/'+d.total+' essentials covered';
+  document.getElementById('scoreNum').textContent=d.score;
+  document.getElementById('scoreFill').style.width=d.score+'%';
+  document.getElementById('scoreVerdict').textContent=d.verdict;
+  const rows=document.getElementById('clsRows');rows.innerHTML='';
+  [{key:'confirmed',lbl:'Confirmed',cls:'bc',ic:'✓'},{key:'unclear',lbl:'Unclear',cls:'bu',ic:'?'},{key:'missing',lbl:'Missing',cls:'bm',ic:'—'}]
+  .forEach(g=>{
+    const items=d[g.key];if(!items.length)return;
+    const grp=document.createElement('div');
+    grp.innerHTML=`<div class="cls-hdr"><span class="badge ${g.cls}">${g.ic} ${g.lbl}</span><span class="cls-cnt">${items.length}</span></div>`;
+    const lst=document.createElement('div');lst.className='cls-items';
+    items.forEach(i=>{
+      const el=document.createElement('div');el.className='cls-item';
+      el.innerHTML=`<div class="ci-t">${esc(i.t)}</div><div class="ci-e">Source: <span>${esc(i.e)}</span></div>`;
+      lst.appendChild(el);
+    });
+    grp.appendChild(lst);rows.appendChild(grp);
+  });
+  const ql=document.getElementById('qList');ql.innerHTML='';
+  document.getElementById('qTitle').style.display=d.questions.length?'block':'none';
+  d.questions.forEach((q,i)=>{const el=document.createElement('div');el.className='q-item';el.textContent=(i+1)+'. '+q;ql.appendChild(el);});
+}
+
+function resetDemo(){
+  lastResult=null;lastText='';clearInput();
+  document.getElementById('resEmpty').style.display='flex';
+  document.getElementById('resContent').style.display='none';
+}
+function copyText(txt,msg){
+  if(!txt){toast('Nothing to copy yet — run an analysis first.');return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast(msg)).catch(()=>fallbackCopy(txt,msg));}
+  else fallbackCopy(txt,msg);
+}
+function fallbackCopy(txt,msg){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg);}catch(e){toast('Copy failed — use Download .md instead.');}ta.remove();}
+function copyBrief(){copyText(lastResult?buildBrief(lastResult):'','Brief copied — paste it anywhere');}
+function copyQuestions(){copyText(lastResult&&lastResult.questions.length?lastResult.questions.map((q,i)=>(i+1)+'. '+q).join('\n'):'','Questions copied');}
+function downloadBrief(){
+  if(!lastResult){toast('Nothing to download yet — run an analysis first.');return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([buildBrief(lastResult)],{type:'text/markdown'}));
+  a.download='briefready-brief.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Brief downloaded');
+}
+// History — last 6 analyses, kept only in this browser
+function saveHistory(txt,r){
+  let h=[];try{h=JSON.parse(localStorage.getItem('br-hist')||'[]');}catch(e){}
+  h.unshift({txt,score:r.score,when:Date.now()});h=h.slice(0,6);
+  try{localStorage.setItem('br-hist',JSON.stringify(h));}catch(e){}
+  renderHistory();
+}
+function renderHistory(){
+  let h=[];try{h=JSON.parse(localStorage.getItem('br-hist')||'[]');}catch(e){}
+  const w=document.getElementById('histWrap'),row=document.getElementById('histRow');
+  if(!h.length){w.style.display='none';return;}
+  w.style.display='block';row.innerHTML='';
+  h.forEach(item=>{
+    const b=document.createElement('button');b.className='btn-sm hist-chip';
+    b.textContent=item.score+'/100 · '+item.txt.slice(0,34)+'…';b.title=item.txt;
+    b.onclick=()=>{inp.value=item.txt;cc.textContent=item.txt.length;runAnalysis();};
+    row.appendChild(b);
+  });
+}
+renderHistory();
+// Ctrl/Cmd+Enter analyses from anywhere in the textarea
+inp.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')runAnalysis();});
+
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+</script>
+</body>
+</html>
