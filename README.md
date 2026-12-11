@@ -1,8 +1,34 @@
 # BriefReady
 
-Scope clarity tool for freelancers and small teams. Paste a client message and BriefReady separates what is **confirmed**, **unclear**, and **missing** — every finding quoting the client's own words.
+Paste a client message exactly as you received it. BriefReady shows what is **confirmed**, what is **unclear**, and what is **missing**. Every finding quotes the client's own words. You also get a clarity score (0-100) and questions to send back.
 
-## To Run it
+It is for freelancers and small teams. Use it before you quote or start building.
+
+## What you need
+
+- **Node.js 18 or newer** — [download it here](https://nodejs.org). Check yours with:
+  ```powershell
+  node --version
+  ```
+- A browser (Chrome, Edge, or Firefox).
+- No Git needed. If you have never used Git, follow Option A.
+
+## Option A: no Git (download ZIP)
+
+1. Open [1qA8928/BriefReady](https://github.com/1qA8928/BriefReady).
+2. Click the green **Code** button, then **Download ZIP**.
+3. Unzip the file. You will get a folder called `briefready`.
+4. Open that folder. Right-click an empty spot and choose **Open in Terminal**.
+5. Continue at [Run it](#run-it).
+
+## Option B: with Git (clone)
+
+```powershell
+git clone https://github.com/1qA8928/BriefReady.git
+cd BriefReady
+```
+
+## Run it
 
 ```powershell
 cd briefready
@@ -11,17 +37,51 @@ npm start
 
 Then open http://localhost:4173 in your browser.
 
-No build step and no backend. The analysis runs entirely in the browser, so `index.html` also works opened directly as a file.
+Nothing gets installed. `npm start` only serves the page. There is no build step and no backend. Analysis runs in your browser. Pasted messages never leave your computer.
 
-## What works
+To stop the server, press **Ctrl+C** in the terminal.
 
-- **Real analysis, not a canned demo** — deliverables, features, scope counts, budget figures, dates, tech, audience, content ownership, hosting and revisions are extracted from any pasted message. Vague wording ("a few", "ASAP", "flexible", "maybe…") is flagged with its exact quote.
-- **Clarity score (0–100)** based on 10 brief essentials, with a plain verdict on whether it is safe to quote.
-- **"Ask the client"** — a generated follow-up question for every gap.
-- **Copy brief / Copy questions / Download .md** — a client-ready brief in Markdown.
-- **3 rotating samples**, recent-analysis history (last 6, browser-only), dark/light theme, Ctrl+Enter to analyse.
+## Your first 60 seconds
+
+1. Click **Load sample**. An example message appears.
+2. Click **Analyse**. You see Confirmed / Unclear / Missing groups, a score, and follow-up questions.
+3. Click **Load sample** again for the next example. There are 3: vague, detailed, and in-between.
+4. Paste your own message and press **Ctrl+Enter**.
+
+## Buttons
+
+| Button | What it does |
+|---|---|
+| Load sample | Fills in an example message |
+| Analyse | Breaks down your pasted message |
+| Clear | Empties the input box |
+| Copy brief | Copies the full brief as Markdown |
+| Copy questions | Copies only the follow-up questions |
+| Download .md | Saves the brief as `briefready-brief.md` |
+| Reset | Clears the input and the results |
+
+Recent analyses (last 6) appear as small chips under the input. They stay in your browser. Nobody else can see them.
+
+## If something goes wrong
+
+- **"node is not recognized."** Node.js is missing, or the terminal opened before you installed it. Install Node.js. Close the terminal. Open a new one and retry.
+- **Port busy.** Something else uses port 4173. Switch ports:
+  ```powershell
+  $env:PORT="4180"
+  npm start
+  ```
+  Then open http://localhost:4180.
+- **Blank page.** Use Chrome or Edge. Open `http://localhost:4173` from the address bar.
+- **"Too short to analyse."** Paste at least a sentence or two (12+ characters).
+
+## For reviewers and judges
+
+- Engine checks (no browser needed): `npm test`. Look for `PASS` on scoring, escaping, and brief generation.
+- Security checks (server running): `http://localhost:4173/server.js` and `http://localhost:4173/.git/config` must both return **404**. Responses carry a strict Content-Security-Policy plus `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`.
+- Private demo: set `$env:BRIEFREADY_TOKEN="pick-a-long-secret"` before `npm start`. Visitors then need `?token=pick-a-long-secret` in the URL.
 
 ## Files
 
 - `index.html` — the whole app (design + analysis engine, no dependencies)
-- `server.js` — tiny static server (Node, no packages to install)
+- `server.js` — small hardened static server (Node only, nothing to install)
+- `test-engine.cjs` — engine checks, run with `npm test`
