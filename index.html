@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BriefReady</title>
-<meta name="claude:search" content="BriefReady interactive frontend mockup — scope clarity tool for freelancers. Paste a client message, analyse it, see confirmed, unclear and missing requirements. Dark and light mode.">
+<meta name="description" content="BriefReady — paste a client message, see what is confirmed, unclear and missing.">
+<meta name="theme-color" content="#F5F2EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <style>
 /* ── TOKENS ── */
@@ -180,7 +184,7 @@ h1.h1 em{font-style:normal;color:var(--indigo);}
 @keyframes dp{0%,100%{opacity:.35;transform:scale(1);}50%{opacity:1;transform:scale(1.3);}}
 
 /* ── SECTION ── */
-.section{padding:7rem 0;}
+.section{padding:7rem 0;content-visibility:auto;contain-intrinsic-size:auto 600px;}
 section+section{border-top:1px solid var(--border);}
 h2.sh2{
   font-family:'Poppins',sans-serif;font-weight:700;
@@ -470,7 +474,7 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
           <div class="pnl-t">Client message</div>
           <div class="pnl-s">Paste the raw request exactly as received.</div>
         </div>
-        <textarea class="bta" id="briefInput" placeholder="e.g. I need a modern website for my business. It should be simple, have a few pages and be completed ASAP."></textarea>
+        <textarea class="bta" id="briefInput" maxlength="20000" placeholder="e.g. I need a modern website for my business. It should be simple, have a few pages and be completed ASAP."></textarea>
         <div class="cc"><span id="charCount">0</span> characters</div>
         <div class="row-btns">
           <button class="btn-analyse" id="demoBtn" onclick="runAnalysis()" style="font-size:.86rem;padding:.7rem 1.4rem;">
@@ -557,13 +561,20 @@ window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{
   try{if(!localStorage.getItem('br-t'))setTheme(e.matches?'dark':'light');}catch(_){}
 });
 
-// WEBGL BLOBS
+// WEBGL BLOBS — throttled: DPR-capped, paused offscreen/hidden, static on reduced-motion
 (function(){
   const cv=document.getElementById('gl');
-  const gl=cv.getContext('webgl')||cv.getContext('experimental-webgl');
+  if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){cv.style.display='none';return;}
+  const gl=cv.getContext('webgl',{antialias:false,alpha:true,depth:false,stencil:false,powerPreference:'low-power'})||cv.getContext('experimental-webgl');
   if(!gl){cv.style.display='none';return;}
-  function rsz(){cv.width=innerWidth;cv.height=innerHeight;gl.viewport(0,0,cv.width,cv.height);}
-  rsz();window.addEventListener('resize',rsz);
+  let rszQueued=false;
+  function rsz(){
+    const dpr=Math.min(window.devicePixelRatio||1,1.5);
+    cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);
+    gl.viewport(0,0,cv.width,cv.height);
+  }
+  rsz();
+  window.addEventListener('resize',()=>{if(rszQueued)return;rszQueued=true;requestAnimationFrame(()=>{rszQueued=false;rsz();});},{passive:true});
   const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
   const fs=`precision mediump float;
   uniform vec2 r;uniform float t;uniform int d;
@@ -596,22 +607,38 @@ window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{
   const pl=gl.getAttribLocation(pg,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
   const ur=gl.getUniformLocation(pg,'r'),ut=gl.getUniformLocation(pg,'t'),ud=gl.getUniformLocation(pg,'d');
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  let st=null;
-  function fr(ts){
+  let st=null,last=0,raf=0;
+  function draw(ts){
     if(!st)st=ts;
     gl.uniform2f(ur,cv.width,cv.height);
     gl.uniform1f(ut,(ts-st)/1000);
     gl.uniform1i(ud,H.dataset.theme==='dark'?1:0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-    requestAnimationFrame(fr);
   }
-  requestAnimationFrame(fr);
+  function fr(ts){
+    raf=requestAnimationFrame(fr);
+    if(document.hidden)return;                 // tab hidden: skip work
+    if(ts-last<50)return;                       // ~20fps cap: smooth enough for ambient blobs
+    last=ts;draw(ts);
+  }
+  draw(performance.now());
+  raf=requestAnimationFrame(fr);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){cancelAnimationFrame(raf);raf=0;}
+    else if(!raf){last=0;raf=requestAnimationFrame(fr);}
+  });
 })();
 
-// CHAR COUNT
+// CHAR COUNT (debounced) + input cap for heavy pastes
 const inp=document.getElementById('briefInput'),cc=document.getElementById('charCount');
-inp.addEventListener('input',()=>{cc.textContent=inp.value.length;});
+const MAX_CHARS=20000;
+let ccQueued=false;
+inp.addEventListener('input',()=>{
+  if(inp.value.length>MAX_CHARS){inp.value=inp.value.slice(0,MAX_CHARS);toast('Trimmed to '+MAX_CHARS.toLocaleString()+' characters for smooth analysis.');}
+  if(ccQueued)return;ccQueued=true;
+  requestAnimationFrame(()=>{ccQueued=false;cc.textContent=inp.value.length;});
+},{passive:true});
 
 // SAMPLES — three real-world style messages, cycled on each click
 const SAMPLES=[
@@ -623,16 +650,22 @@ let sampleIdx=0, lastResult=null, lastText='';
 function loadSample(){inp.value=SAMPLES[sampleIdx++%SAMPLES.length];cc.textContent=inp.value.length;inp.focus();}
 function clearInput(){inp.value='';cc.textContent='0';inp.focus();}
 
+let analysing=false;
 function runAnalysis(){
+  if(analysing)return;
   const txt=inp.value.trim();
   if(txt.length<12){toast(txt?'That message is too short to analyse.':'Paste a client message first.');return;}
   const btn=document.getElementById('demoBtn');
-  btn.classList.add('loading');btn.disabled=true;
-  setTimeout(()=>{
-    btn.classList.remove('loading');btn.disabled=false;
-    lastText=txt; lastResult=analyseBrief(txt);
-    render(lastResult); saveHistory(txt,lastResult);
-  },850);
+  analysing=true;btn.classList.add('loading');btn.disabled=true;
+  // Run on next frame — no artificial delay, stays responsive under heavy use.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    try{
+      lastText=txt;lastResult=analyseBrief(txt);
+      render(lastResult);saveHistory(txt,lastResult);
+    }finally{
+      analysing=false;btn.classList.remove('loading');btn.disabled=false;
+    }
+  }));
 }
 
 // ── ANALYSIS ENGINE (deterministic, runs entirely in the browser) ──
@@ -750,7 +783,7 @@ function renderHistory(){
   if(!h.length){w.style.display='none';return;}
   w.style.display='block';row.innerHTML='';
   h.forEach(item=>{
-    const b=document.createElement('button');b.className='btn-sm hist-chip';
+    const b=document.createElement('button');b.type='button';b.className='btn-sm hist-chip';
     b.textContent=item.score+'/100 · '+item.txt.slice(0,34)+'…';b.title=item.txt;
     b.onclick=()=>{inp.value=item.txt;cc.textContent=item.txt.length;runAnalysis();};
     row.appendChild(b);
@@ -760,9 +793,10 @@ renderHistory();
 // Ctrl/Cmd+Enter analyses from anywhere in the textarea
 inp.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')runAnalysis();});
 
+let toastTimer=0;
 function toast(msg){
   const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2000);
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2000);
 }
 </script>
 </body>
