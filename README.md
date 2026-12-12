@@ -104,6 +104,11 @@ MIT — see [LICENSE](./LICENSE).
   Then open http://localhost:4180.
 - **Blank page.** Use Chrome or Edge. Open `http://localhost:4173` from the address bar.
 - **"Too short to analyse."** Paste at least a sentence or two (12+ characters).
+- **"npm cannot be loaded / running scripts is disabled."** Windows blocked npm's PowerShell shim. Run the server directly instead — it does exactly what `npm start` does:
+  ```powershell
+  node server.js
+  ```
+  (Or use the full shim name: `npm.cmd start`.)
 
 ## For reviewers and judges
 
