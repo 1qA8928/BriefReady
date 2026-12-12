@@ -22,7 +22,7 @@ results.forEach((r, i) => {
 const [vague, detailed, inbetween, wpsite] = results;
 check('vague scores lower than detailed', vague.score < detailed.score, `${vague.score} < ${detailed.score}`);
 check('similarly vague briefs still differentiate (no score floor tie)', results[0].score !== results[2].score, `${results[0].score} vs ${results[2].score}`);
-check('scores stay in range', results.every(r => r.score >= 1 && r.score <= 98));
+check('scores stay in range', results.every(r => r.score >= 1 && r.score <= 100));
 check('ESC escapes markup', esc('<b>"x"</b>') === '&lt;b&gt;&quot;x&quot;&lt;/b&gt;');
 check('ESC escapes XSS payload', esc('<img src=x onerror="alert(1)">').includes('&lt;img') && !esc('<img src=x>').includes('<img'));
 check('brief mentions confirmed budget + header', buildBrief(detailed, samples[1]).includes('## Confirmed') && buildBrief(detailed, samples[1]).includes('$2,500'));
@@ -36,7 +36,7 @@ check('short input still analyses without crashing', analyseBrief('Hi there!').c
 
 // Huge paste: must not crash and must return a bounded score
 const huge = analyseBrief('Website needed. ' + 'Please add a contact page with details. '.repeat(900));
-check('25k-char paste analyses without crashing', huge.score >= 1 && huge.score <= 98, `score=${huge.score}`);
+check('25k-char paste analyses without crashing', huge.score >= 1 && huge.score <= 100, `score=${huge.score}`);
 
 // Non-English input: no crash, structured result
 const french = analyseBrief("J'ai besoin d'un site vitrine pour ma boulangerie, budget 2000 euros, livraison avant mars.");

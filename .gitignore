@@ -7,8 +7,10 @@ briefready-brief.md
 # Logs
 *.log
 
-# Secrets
+# Secrets (token files included — never commit a real BRIEFREADY_TOKEN)
 .env
+.env.*
+!.env.example
 
 # OS noise
 .DS_Store

@@ -64,7 +64,7 @@ function analyseBrief(raw){
   // Score: start at 100, lose 8 per missing essential and 3 per vague phrase.
   // No hard floor above 1, so a vaguer brief always scores lower than a clearer one.
   const covered=MISS.filter(x=>x[1]).length;
-  const score=Math.max(1,Math.min(98,100-M.length*8-U.length*3));
+  const score=Math.max(1,Math.min(100,100-M.length*8-U.length*3));
   const verdict=score>=75?'Strong brief — only a few gaps to close before quoting.':score>=45?'Usable starting point — clarify the items below before agreeing scope or price.':'High risk of misunderstanding — do not quote until the questions below are answered.';
   // Every question is returned — essentials are never silently dropped by a cap.
   return{confirmed:C,unclear:U,missing:M,questions:Q,score,verdict,covered,total:MISS.length};

@@ -1,6 +1,6 @@
 # BriefReady
 
-Paste a client message exactly as you received it. BriefReady shows what is **confirmed**, what is **unclear**, and what is **missing**. Every finding quotes the client's own words. You also get a clarity score (0-100) and questions to send back.
+Paste a client message exactly as you received it. BriefReady shows what is **confirmed**, what is **unclear**, and what is **missing**. Every finding quotes the client's own words. You also get a clarity score (1–100) and questions to send back.
 
 It is for freelancers and small teams. Use it before you quote or start building.
 
@@ -22,7 +22,7 @@ It is for freelancers and small teams. Use it before you quote or start building
 
 1. Open [1qA8928/BriefReady](https://github.com/1qA8928/BriefReady).
 2. Click the green **Code** button, then **Download ZIP**.
-3. Unzip the file. You will get a folder called `briefready`.
+3. Unzip the file. You will get a folder called `BriefReady-main`. Rename it to `briefready`.
 4. Open that folder. Right-click an empty spot and choose **Open in Terminal**.
 5. Continue at [Run it](#run-it).
 
@@ -63,7 +63,7 @@ To stop the server, press **Ctrl+C** in the terminal.
 | Copy brief | Copies the full brief as Markdown |
 | Copy questions | Copies only the follow-up questions |
 | Download .md | Saves the brief as `briefready-brief.md` |
-| Reset | Clears the input and the results |
+| Reset | Clears the input, the results, and the saved history |
 
 Recent analyses (last 6) appear as small chips under the input. They stay in your browser. Nobody else can see them.
 
@@ -72,7 +72,7 @@ Recent analyses (last 6) appear as small chips under the input. They stay in you
 - Confirmed / Unclear / Missing breakdown plus a clarity score (1–100).
 - Every finding cites the client's own words — nothing is invented.
 - Follow-up questions, copy-as-Markdown, and `.md` download.
-- Single-file UI with zero dependencies; analysis runs in your browser.
+- Two-file UI (`index.html` + `engine.js`), no npm packages; analysis runs in your browser (page fonts load from Google Fonts CDN).
 
 ## How it's built
 
@@ -84,7 +84,7 @@ Recent analyses (last 6) appear as small chips under the input. They stay in you
 ## Limitations
 
 - Keyword-based, not AI: unusual phrasing can slip through.
-- Date detection covers common formats (`15 March`, `March 15`, `in 3 weeks`) but not relative dates like "next Friday".
+- Date detection covers common formats (`15 March`, `March 15th`, `next Friday`, `in 3 weeks`, `Q1`) but not vague ones like "soon" or "ASAP" — those are flagged as unclear instead.
 - Detection patterns are English; other languages get a structural result without full detail.
 
 ## License
@@ -100,8 +100,8 @@ MIT — see [LICENSE](./LICENSE).
   npm start
   ```
   macOS/Linux: `PORT=4180 npm start`.
-- **Open to your network.** The server listens on `127.0.0.1` (this computer only). To share with a phone on the same Wi-Fi, set `HOST=0.0.0.0` (`$env:HOST="0.0.0.0"` in PowerShell, `HOST=0.0.0.0 npm start` on macOS/Linux), then open `http://<your-ip>:4173`. Combine it with `BRIEFREADY_TOKEN` so strangers cannot open it.
   Then open http://localhost:4180.
+- **Open to your network.** The server listens on `127.0.0.1` (this computer only). To share with a phone on the same Wi-Fi, set `HOST=0.0.0.0` (`$env:HOST="0.0.0.0"` in PowerShell, `HOST=0.0.0.0 npm start` on macOS/Linux), then open `http://<your-ip>:4173`. Combine it with `BRIEFREADY_TOKEN` so strangers cannot open it.
 - **Blank page.** Use Chrome or Edge. Open `http://localhost:4173` from the address bar.
 - **"Too short to analyse."** Paste at least a sentence or two (12+ characters).
 - **"npm cannot be loaded / running scripts is disabled."** Windows blocked npm's PowerShell shim. Run the server directly instead — it does exactly what `npm start` does:
