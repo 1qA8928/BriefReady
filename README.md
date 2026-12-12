@@ -6,8 +6,8 @@ It is for freelancers and small teams. Use it before you quote or start building
 
 ## Screenshots
 
-![BriefReady hero](docs/shot-hero.png)
-![BriefReady analysis](docs/shot-results.png)
+![BriefReady hero](frontend/docs/shot-hero.png)
+![BriefReady analysis](frontend/docs/shot-results.png)
 
 ## What you need
 
@@ -76,10 +76,10 @@ Recent analyses (last 6) appear as small chips under the input. They stay in you
 
 ## How it's built
 
-- `index.html` — UI plus results rendering.
-- `engine.js` — deterministic analysis, shared by the page and `npm test`.
-- `server.js` — hardened static server (path allowlist, rate limiting, security headers).
-- `test-engine.cjs` — engine checks, run with `npm test`.
+- `frontend/index.html` — UI plus results rendering.
+- `frontend/engine.js` — deterministic analysis, shared by the page and `npm test`.
+- `backend/server.js` — hardened static server (path allowlist, rate limiting, security headers) serving `frontend/`.
+- `frontend/test-engine.cjs` — engine checks, run with `npm test`.
 
 ## Limitations
 
@@ -118,7 +118,6 @@ MIT — see [LICENSE](./LICENSE).
 
 ## Files
 
-- `index.html` — the app (design + results UI, no dependencies)
-- `engine.js` — the analysis engine, shared by the page and `npm test` (single source of truth)
-- `server.js` — small hardened static server (Node only, nothing to install)
-- `test-engine.cjs` — engine checks, run with `npm test`
+- `frontend/` — everything the browser loads: `index.html` (design + results UI), `engine.js` (analysis engine, single source of truth), `favicon.svg`, `docs/` (screenshots, social card)
+- `backend/` — `server.js`, the small hardened static server (Node only, nothing to install)
+- `test-engine.cjs` lives next to the engine at `frontend/test-engine.cjs` — run it with `npm test`

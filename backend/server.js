@@ -7,7 +7,7 @@ const HOST = process.env.HOST || '127.0.0.1';
 // Optional private lock: set BRIEFREADY_TOKEN to require ?token= or Authorization: Bearer <token>.
 // When unset the server stays open (local-first) but still rate-limited + hardened.
 const ACCESS_TOKEN = process.env.BRIEFREADY_TOKEN || '';
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, '..', 'frontend');
 
 // Only these public files are ever served. Everything else (.git, .env,
 // server.js, test files, dotfiles) returns 404 — no information disclosure,

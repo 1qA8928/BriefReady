@@ -14,7 +14,7 @@
   },
   "keywords": ["brief", "scope", "freelancer", "client", "clarity", "scoping"],
   "scripts": {
-    "start": "node server.js",
-    "test": "node test-engine.cjs"
+    "start": "node backend/server.js",
+    "test": "node frontend/test-engine.cjs"
   }
 }
