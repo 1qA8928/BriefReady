@@ -4,6 +4,11 @@ Paste a client message exactly as you received it. BriefReady shows what is **co
 
 It is for freelancers and small teams. Use it before you quote or start building.
 
+## Screenshots
+
+![BriefReady hero](docs/shot-hero.png)
+![BriefReady analysis](docs/shot-results.png)
+
 ## What you need
 
 - **Node.js 18 or newer** — [download it here](https://nodejs.org). Check yours with:
@@ -31,7 +36,7 @@ cd BriefReady
 ## Run it
 
 ```powershell
-cd briefready
+# you are already inside the briefready folder
 npm start
 ```
 
@@ -62,6 +67,30 @@ To stop the server, press **Ctrl+C** in the terminal.
 
 Recent analyses (last 6) appear as small chips under the input. They stay in your browser. Nobody else can see them.
 
+## Features
+
+- Confirmed / Unclear / Missing breakdown plus a clarity score (1–100).
+- Every finding cites the client's own words — nothing is invented.
+- Follow-up questions, copy-as-Markdown, and `.md` download.
+- Single-file UI with zero dependencies; analysis runs in your browser.
+
+## How it's built
+
+- `index.html` — UI plus results rendering.
+- `engine.js` — deterministic analysis, shared by the page and `npm test`.
+- `server.js` — hardened static server (path allowlist, rate limiting, security headers).
+- `test-engine.cjs` — engine checks, run with `npm test`.
+
+## Limitations
+
+- Keyword-based, not AI: unusual phrasing can slip through.
+- Date detection covers common formats (`15 March`, `March 15`, `in 3 weeks`) but not relative dates like "next Friday".
+- Detection patterns are English; other languages get a structural result without full detail.
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
+
 ## If something goes wrong
 
 - **"node is not recognized."** Node.js is missing, or the terminal opened before you installed it. Install Node.js. Close the terminal. Open a new one and retry.
@@ -70,6 +99,8 @@ Recent analyses (last 6) appear as small chips under the input. They stay in you
   $env:PORT="4180"
   npm start
   ```
+  macOS/Linux: `PORT=4180 npm start`.
+- **Open to your network.** The server listens on `127.0.0.1` (this computer only). To share with a phone on the same Wi-Fi, set `HOST=0.0.0.0` (`$env:HOST="0.0.0.0"` in PowerShell, `HOST=0.0.0.0 npm start` on macOS/Linux), then open `http://<your-ip>:4173`. Combine it with `BRIEFREADY_TOKEN` so strangers cannot open it.
   Then open http://localhost:4180.
 - **Blank page.** Use Chrome or Edge. Open `http://localhost:4173` from the address bar.
 - **"Too short to analyse."** Paste at least a sentence or two (12+ characters).
@@ -78,10 +109,11 @@ Recent analyses (last 6) appear as small chips under the input. They stay in you
 
 - Engine checks (no browser needed): `npm test`. Look for `PASS` on scoring, escaping, and brief generation.
 - Security checks (server running): `http://localhost:4173/server.js` and `http://localhost:4173/.git/config` must both return **404**. Responses carry a strict Content-Security-Policy plus `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`.
-- Private demo: set `$env:BRIEFREADY_TOKEN="pick-a-long-secret"` before `npm start`. Visitors then need `?token=pick-a-long-secret` in the URL.
+- Private demo: set `$env:BRIEFREADY_TOKEN="pick-a-long-secret"` before `npm start`. Visitors then need `?token=pick-a-long-secret` in the URL. Prefer the `Authorization: Bearer pick-a-long-secret` header for demos — `?token=` stays in browser history and server logs.
 
 ## Files
 
-- `index.html` — the whole app (design + analysis engine, no dependencies)
+- `index.html` — the app (design + results UI, no dependencies)
+- `engine.js` — the analysis engine, shared by the page and `npm test` (single source of truth)
 - `server.js` — small hardened static server (Node only, nothing to install)
 - `test-engine.cjs` — engine checks, run with `npm test`

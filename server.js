@@ -12,8 +12,8 @@ const ROOT = __dirname;
 // Only these public files are ever served. Everything else (.git, .env,
 // server.js, test files, dotfiles) returns 404 — no information disclosure,
 // no directory listing, no path to probe.
-const PUBLIC_FILES = new Set(['/', '/index.html', '/favicon.ico', '/favicon.svg', '/robots.txt']);
-const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+const PUBLIC_FILES = new Set(['/', '/index.html', '/engine.js', '/favicon.ico', '/favicon.svg', '/robots.txt']);
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
 
 // ── Per-IP rate limiting (in-memory, stateless, multi-user safe) ──
 // 120 requests / 60s per IP; over-limit IPs get 429 + Retry-After.
@@ -42,17 +42,18 @@ function denied(req) {
   return true;
 }
 
-function secureHeaders(res, type) {
+function secureHeaders(res, type, cache) {
   res.setHeader('Content-Type', type);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-  // Single-file app: scripts + styles are inline, fonts from Google only.
+  // One external script (engine.js) + inline scripts and styles, fonts from Google only.
   res.setHeader('Content-Security-Policy',
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'self'");
-  res.setHeader('Cache-Control', 'public, max-age=300');
+  // HTML is never cached (judges always see the latest deploy); static assets may be.
+  res.setHeader('Cache-Control', cache || 'public, max-age=300');
 }
 
 const server = http.createServer((req, res) => {
@@ -82,10 +83,11 @@ const server = http.createServer((req, res) => {
     }
     if (pathname === '/favicon.ico' || pathname === '/favicon.svg') { res.writeHead(204); return res.end(); }
 
-    const file = path.join(ROOT, 'index.html');
+    const isEngine = pathname === '/engine.js';
+    const file = path.join(ROOT, isEngine ? 'engine.js' : 'index.html');
     fs.readFile(file, (err, data) => {
       if (err) { res.writeHead(500, { 'Content-Type': 'text/plain' }); return res.end('Server error'); }
-      secureHeaders(res, TYPES['.html']);
+      secureHeaders(res, isEngine ? TYPES['.js'] : TYPES['.html'], isEngine ? undefined : 'no-cache');
       res.setHeader('Content-Length', data.length);
       if (req.method === 'HEAD') return res.end();
       res.end(data);

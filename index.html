@@ -3,10 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BriefReady</title>
+<title>BriefReady — scope clarity for freelancers</title>
+<meta property="og:title" content="BriefReady — scope clarity for freelancers">
+<meta property="og:description" content="Paste a client message. BriefReady shows what is confirmed, unclear and missing — with evidence from their own words.">
+<meta property="og:type" content="website">
 <meta name="description" content="BriefReady — paste a client message, see what is confirmed, unclear and missing.">
 <meta name="theme-color" content="#F5F2EE" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("br-t");if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
@@ -19,9 +23,9 @@
 
   /* Light mode */
   --bg:          #F5F2EE;
-  --glass-bg:    rgba(255,255,255,0.0);     /* transparent — outline only */
+  --glass-bg:    rgba(255,255,255,0.6);
   --glass-border:rgba(31,30,28,0.14);
-  --glass-shadow:none;
+  --glass-shadow:0 8px 32px rgba(31,30,28,0.07), 0 1px 0 rgba(255,255,255,0.5) inset;
   --surface2:    rgba(255,255,255,0.72);
   --border:      rgba(31,30,28,0.1);
   --text:        #1F1E1C;
@@ -103,7 +107,7 @@ a.nav-logo{text-decoration:none;}
 [data-theme="light"] .i-sun {display:none;}  [data-theme="light"] .i-moon{display:block;}
 
 /* ── GLASS CARD ── */
-/* Light: outline only (no fill, no shadow). Dark: filled glass. */
+/* Light: soft white glass. Dark: filled dark glass. Same structure, both themes. */
 .gc{
   background:var(--glass-bg);
   border:1px solid var(--glass-border);
@@ -232,7 +236,7 @@ h2.sh2{
 /* ── DEMO ── */
 .demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:2.5rem;}
 .in-panel{padding:1.75rem;display:flex;flex-direction:column;gap:.85rem;}
-.pnl-t{font-family:'Poppins',sans-serif;font-weight:600;font-size:.93rem;color:var(--text);}
+.pnl-t{font-family:'Poppins',sans-serif;font-weight:600;font-size:.93rem;color:var(--text);display:block;}
 .pnl-s{font-size:.73rem;color:var(--text2);}
 .bta{
   width:100%;min-height:188px;
@@ -293,6 +297,8 @@ h2.sh2{
 .hist{display:flex;gap:.45rem;flex-wrap:wrap;}
 .hist-chip{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 button:disabled{opacity:.55;cursor:wait;}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;}
+.bta:focus-visible{outline:none;}
 
 /* ── FOOTER ── */
 footer{padding:2.5rem 0;border-top:1px solid var(--border);}
@@ -309,11 +315,12 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
   background:#1F1E1C;color:#DAD6CD;
   padding:.62rem 1.35rem;border-radius:100px;
   font-size:.77rem;z-index:999;opacity:0;transition:all .25s;
-  pointer-events:none;white-space:nowrap;
+  pointer-events:none;white-space:nowrap;max-width:calc(100vw - 3rem);overflow:hidden;text-overflow:ellipsis;
   box-shadow:0 8px 32px rgba(0,0,0,.35);
   font-family:'JetBrains Mono',monospace;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.toast-long{white-space:normal;text-align:center;max-width:min(92vw,560px);border-radius:18px;overflow:visible;}
 
 @media(max-width:720px){
   .demo-grid,.prob-grid,.flow-wrap{grid-template-columns:1fr;}
@@ -349,10 +356,11 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
       -->
       <svg class="logo-svg" viewBox="0 0 320 48" xmlns="http://www.w3.org/2000/svg">
         <text class="lf" font-family="Poppins,sans-serif" font-weight="800" font-size="40" y="38" letter-spacing="-1.2">BriefReady</text>
+        <path class="ls" d="M112 16 L125 40 L149 7" stroke-width="6" fill="none"/>
       </svg>
     </a>
 
-    <button class="tt" id="themeToggle" aria-label="Toggle theme">
+    <button type="button" class="tt" id="themeToggle" aria-label="Toggle theme">
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="5"/>
         <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
@@ -367,6 +375,7 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
   </div>
 </nav>
 
+<main>
 <!-- HERO -->
 <section id="hero">
   <div class="wrap">
@@ -386,12 +395,11 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
       </div>
     </div>
 
-    <button class="btn-analyse" id="heroBtn" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">
+    <button class="btn-analyse" id="heroBtn" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'});document.getElementById('briefInput').focus({preventScroll:true})">
       <span class="lbl">
         Analyse a brief
         <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 7.5h9M8 4l3.5 3.5L8 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </span>
-      <div class="dots"><span></span><span></span><span></span></div>
     </button>
   </div>
 </section>
@@ -471,7 +479,7 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
     <div class="demo-grid">
       <div class="gc in-panel">
         <div>
-          <div class="pnl-t">Client message</div>
+          <label class="pnl-t" for="briefInput">Client message</label>
           <div class="pnl-s">Paste the raw request exactly as received.</div>
         </div>
         <textarea class="bta" id="briefInput" maxlength="20000" placeholder="e.g. I need a modern website for my business. It should be simple, have a few pages and be completed ASAP."></textarea>
@@ -484,18 +492,18 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
             </span>
             <div class="dots"><span></span><span></span><span></span></div>
           </button>
-          <button class="btn-sm" onclick="loadSample()">Load sample</button>
-          <button class="btn-sm" onclick="clearInput()">Clear</button>
+          <button type="button" class="btn-sm" onclick="loadSample()">Load sample</button>
+          <button type="button" class="btn-sm" onclick="clearInput()">Clear</button>
         </div>
         <div id="histWrap" style="display:none">
-          <div class="pnl-s" style="margin-bottom:.4rem">Recent analyses</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem"><div class="pnl-s">Recent analyses</div><button type="button" class="btn-sm" onclick="clearHistory()">Clear</button></div>
           <div class="hist" id="histRow"></div>
         </div>
       </div>
 
       <div class="gc res-panel" id="resPanel">
         <div class="res-empty" id="resEmpty">
-          <div class="res-ei">◎</div>
+          <div class="res-ei" aria-hidden="true">◎</div>
           <div class="res-et">Paste a client message<br>and click Analyse to see the breakdown.</div>
         </div>
         <div class="res-content" id="resContent">
@@ -505,17 +513,17 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
           </div>
           <div class="score-row">
             <div><div class="score-num" id="scoreNum">–</div><div class="score-lbl">Clarity score</div></div>
-            <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+            <div class="score-bar" role="presentation"><div class="score-fill" id="scoreFill" role="progressbar" aria-label="Clarity score" aria-valuemin="1" aria-valuemax="98" aria-valuenow="1" style="width:0%"></div></div>
           </div>
           <div class="score-verdict" id="scoreVerdict"></div>
           <div class="cls-row" id="clsRows"></div>
           <div class="sec-t" id="qTitle" style="display:none">Ask the client</div>
           <div class="q-list" id="qList"></div>
           <div class="res-actions">
-            <button class="btn-sm" onclick="copyBrief()">Copy brief</button>
-            <button class="btn-sm" onclick="copyQuestions()">Copy questions</button>
-            <button class="btn-sm" onclick="downloadBrief()">Download .md</button>
-            <button class="btn-sm" onclick="resetDemo()">Reset</button>
+            <button type="button" class="btn-sm" onclick="copyBrief()">Copy brief</button>
+            <button type="button" class="btn-sm" onclick="copyQuestions()">Copy questions</button>
+            <button type="button" class="btn-sm" onclick="downloadBrief()">Download .md</button>
+            <button type="button" class="btn-sm" onclick="resetDemo()">Reset</button>
           </div>
         </div>
       </div>
@@ -523,15 +531,16 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
   </div>
 </section>
 
+</main>
 <!-- FOOTER -->
 <footer>
   <div class="wrap">
     <div class="foot">
-      <svg class="logo-svg" viewBox="0 0 320 48" xmlns="http://www.w3.org/2000/svg" style="height:20px;">
+      <svg class="logo-svg" viewBox="0 0 320 48" xmlns="http://www.w3.org/2000/svg" style="height:20px;" aria-hidden="true">
         <text class="lf" font-family="Poppins,sans-serif" font-weight="800" font-size="40" y="38" letter-spacing="-1.2">BriefReady</text>
       </svg>
       <div class="foot-links">
-        <span class="foot-cr">© BriefReady</span>
+        <span class="foot-cr">© 2026 BriefReady</span>
         <a class="foot-gh" href="https://github.com/1qA8928/BriefReady" target="_blank" rel="noopener">
           GitHub
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 2h6v6M8 2 2 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -541,13 +550,14 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
   </div>
 </footer>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="engine.js"></script>
 
 <script>
 // THEME — system default, overridden by saved preference
 const H=document.documentElement,TB=document.getElementById('themeToggle');
-function setTheme(t){H.dataset.theme=t;try{localStorage.setItem('br-t',t);}catch(e){}}
-// Apply before first paint
+function setTheme(t){H.dataset.theme=t;try{TB.setAttribute('aria-pressed',String(t==='dark'));}catch(e){}try{localStorage.setItem('br-t',t);}catch(e){}}
+// Fallback re-apply (the <head> snippet already set the theme before first paint)
 (function(){
   try{
     const saved=localStorage.getItem('br-t');
@@ -607,7 +617,8 @@ window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{
   const pl=gl.getAttribLocation(pg,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
   const ur=gl.getUniformLocation(pg,'r'),ut=gl.getUniformLocation(pg,'t'),ud=gl.getUniformLocation(pg,'d');
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  let st=null,last=0,raf=0;
+  let st=null,last=0,raf=0,heroVisible=true;
+  if('IntersectionObserver' in window){const ho=document.getElementById('hero');if(ho)new IntersectionObserver(es=>{heroVisible=es[0].isIntersecting;},{threshold:0}).observe(ho);}
   function draw(ts){
     if(!st)st=ts;
     gl.uniform2f(ur,cv.width,cv.height);
@@ -618,7 +629,7 @@ window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{
   }
   function fr(ts){
     raf=requestAnimationFrame(fr);
-    if(document.hidden)return;                 // tab hidden: skip work
+    if(document.hidden||!heroVisible)return;      // tab hidden or scrolled past hero: skip work
     if(ts-last<50)return;                       // ~20fps cap: smooth enough for ambient blobs
     last=ts;draw(ts);
   }
@@ -654,7 +665,7 @@ let analysing=false;
 function runAnalysis(){
   if(analysing)return;
   const txt=inp.value.trim();
-  if(txt.length<12){toast(txt?'That message is too short to analyse.':'Paste a client message first.');return;}
+  if(!isAnalysable(txt)){toast(txt?'That message is too short to analyse.':'Paste a client message first.');return;}
   const btn=document.getElementById('demoBtn');
   analysing=true;btn.classList.add('loading');btn.disabled=true;
   // Run on next frame — no artificial delay, stays responsive under heavy use.
@@ -668,69 +679,14 @@ function runAnalysis(){
   }));
 }
 
-// ── ANALYSIS ENGINE (deterministic, runs entirely in the browser) ──
-function esc(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-function analyseBrief(raw){
-  const t=' '+raw.replace(/\s+/g,' ').trim()+' ', l=t.toLowerCase();
-  const C=[],U=[],M=[],Q=[];
-  const has=re=>re.test(l);
-  const quote=re=>{const m=t.match(re);return m?'"'+m[0].trim().replace(/\s+/g,' ').slice(0,72)+'"':'quoted in message';};
-  const addC=(title,re)=>C.push({t:title,e:quote(re)});
-  // Deliverables
-  const DELIV=[['E-commerce / online store',/\b(online store|e-?commerce|shop|store)\b/],['Website',/\b(web ?site|web ?page|landing page|portfolio site|site)\b/],['Mobile app',/\b(mobile app|ios app|android app|iphone app)\b/],['Web application',/\b(web app|app|application|platform|portal|saas)\b/],['Dashboard / admin panel',/\b(dashboard|admin panel|analytics panel)\b/],['API / integration',/\b(api|integration|integrate)\b/],['Branding / logo',/\b(logo|brand(ing)?|identity)\b/],['Redesign',/\b(re ?design|revamp|refresh|update (the|our|my) (site|app))\b/]];
-  DELIV.forEach(([n,re])=>{if(has(re))addC(n,re);});
-  if(!C.length)C.push({t:'Project request (type not named)',e:'no deliverable keyword found'});
-  // Features
-  const FEAT=[['Contact form',/\bcontact form\b/],['Blog / news section',/\b(blog|news section|articles)\b/],['Online payments',/\b(payments?|checkout|card payments?|pay online)\b/],['Booking / scheduling',/\b(booking|schedule|appointment|reservation|slot picker)\b/],['Login / user accounts',/\b(login|log in|sign ?up|user accounts?|auth)\b/],['Search',/\bsearch\b/],['CMS / editable content',/\b(cms|wordpress|editable|update (it|the site) (myself|ourselves))\b/],['Contact / enquiry channel',/\b(contact|enquiry|inquiry) (page|us|form)?\b/],['Email / newsletter',/\b(newsletter|mailing list|email signup)\b/],['Maps / location',/\b(map|directions|location page)\b/],['Photo gallery',/\b(gallery|portfolio|showcase)\b/],['Multilingual',/\b(multilingual|two languages|languages? (option|version))\b/],['SEO',/\bseo\b|search engine/],['Analytics',/\banalytics\b|google analytics/]];
-  FEAT.forEach(([n,re])=>{if(has(re)&&!C.some(x=>x.t===n))addC(n,re);});
-  // Hard facts
-  const facts={};
-  const pageN=l.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(pages?|screens?|sections?|products?|items?)\b/);
-  if(pageN){facts.scopeCount=pageN[0];addC('Scope size: '+pageN[0],new RegExp(pageN[0].replace(/\s+/g,'\\s+'),'i'));}
-  const money=l.match(/(\$|£|€|₹|rs\.?|inr|usd|gbp|eur)\s?[\d,]+(\.\d+)?\s?(k|thousand|million)?\b|\b[\d,]+\s?(dollars|pounds|euros|rupees)\b/);
-  if(money){facts.budget=money[0];addC('Budget: '+money[0].trim(),/\$\s?[\d,]+|£\s?[\d,]+|€\s?[\d,]+|[\d,]+\s?(dollars|pounds|euros|rupees)/);}
-  const dateHit=has(/\b\d{1,2}[\/\-.]\d{1,2}([\/\-.]\d{2,4})?\b/)||has(/\b(by|before|on)\s+\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/)||has(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(uary|ruary|ch|il|e|y|ust|tember|ober|ember)?\s+\d{1,2}/);
-  const durHit=l.match(/\b(in|within|over|take)?\s?\d+\s*(days?|weeks?|months?)\b/);
-  if(dateHit){facts.deadline='date';addC('Deadline date stated',/\b(by|before)?\s?\d{1,2}[\/\-.]\d{1,2}([\/\-.]\d{2,4})?\b|\b(by|before|on)\s+\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}/);}
-  else if(durHit){facts.deadline='duration';addC('Timeline: '+durHit[0].trim(),new RegExp(durHit[0].trim().replace(/\s+/g,'\\s+'),'i'));}
-  const TECH=['wordpress','react','next.js','vue','angular','shopify','webflow','wix','flutter','react native','ios','android','php','laravel','django','node','python','figma'];
-  const techFound=TECH.filter(x=>l.includes(x));
-  if(techFound.length){facts.tech=techFound.join(', ');C.push({t:'Tech / platform: '+techFound.join(', '),e:quote(new RegExp(techFound[0].replace('.','\\.'),'i'))});}
-  if(has(/\b(customers?|users?|audience|clients?|families|students|visitors|shoppers|patients|members) (are|who|will|ordering|using|can)\b|\b(target audience|aimed at|for (local|young|small business))\b/)){facts.audience=1;C.push({t:'Target audience mentioned',e:quote(/\b(customers?|users?|audience|clients?|families)[^.]{0,40}/)});}
-  if(has(/\b(we|i)('ll| will) (provide|supply|send|give)\b|\bcontent (is )?(ready|provided)\b|\bphotos? and text\b/)){facts.content=1;C.push({t:'Content / assets provided by client',e:quote(/\b(we|i)('ll| will) (provide|supply|send)[^.]{0,30}|\bphotos? and text\b/)});}
-  if(has(/\bhosting\b|\bdomain\b|\bserver\b/)){facts.hosting=1;C.push({t:'Hosting / domain mentioned',e:quote(/\b(hosting|domain|server)\b/)});}
-  const rev=l.match(/\b(\d+|one|two|three)\s+rounds? of revisions?\b|\bunlimited revisions?\b/);
-  if(rev){facts.revisions=rev[0];C.push({t:'Revisions: '+rev[0].trim(),e:quote(/revisions?/)});}
-  if(has(/\blike (the )?(apple|stripe|airbnb|amazon|spotify|notion)\b|\bsimilar to\b|\bexample(s)?:/)){facts.reference=1;C.push({t:'Design reference given',e:quote(/\blike [^.]{0,30}|\bsimilar to [^.]{0,30}/)});}
-  // Unclear — vague language actually present in the text
-  const VAGUE=[['Vague style words',/\b(modern|clean|simple|nice|beautiful|sleek|professional|stylish|elegant|minimal(ist)?)\b/,'Which sites capture the look you mean? Can you share 2–3 links you like?'],['Vague deadline',/\b(asap|as soon as possible|quickly|soon|urgent(ly)?|fast|in a hurry)\b/,'What is the exact date you need this live by — and what happens on that date?'],['Vague quantity',/\b(a few|few|some|several|a couple|a bunch|various|multiple)\b/,'Exactly how many pages / screens / items should the quote cover?'],['Vague budget',/\b(flexible|affordable|reasonable|low cost|cheap|not too expensive|keep costs low)\b/,'What budget range should we design the solution to fit?'],['Hedged / optional asks',/\b(maybe|possibly|probably|ideally|if possible|might|perhaps)\b/,'Which of the “maybe” items are must-haves, and which can wait for phase two?'],['Open-ended scope',/\b(etc\.?|and so on|and stuff|things like that|everything)\b/,'Can you list everything included, so nothing is assumed on either side?'],['Vague size',/\b(simple|basic|small|large|big|full[- ]featured)\b/,'What does that size include in practice — which pages, features and content?']];
-  VAGUE.forEach(([n,re,q])=>{if(has(re)){U.push({t:n+' — '+quote(re),e:'no concrete definition given'});Q.push(q);}});
-  if(has(/\bmodern|clean|simple\b/)&&!facts.reference)Q.push('Is there a website whose look we should match? “Modern” means different things to different people.');
-  // Missing — essentials never mentioned
-  const MISS=[['Deliverable detail',C.length>1||pageN,'What exactly should be delivered — pages, screens and features, itemised?'],['Specific deadline',!!facts.deadline,'What exact date must this be finished by?'],['Budget figure',!!facts.budget,'What is the budget (or ceiling) for this project?'],['Scope count (pages / screens / items)',!!pageN,'How many pages / screens / items are in scope?'],['Target audience',!!facts.audience,'Who is this for, and what should they do on it?'],['Content & copy (who provides it)',!!facts.content,'Who provides text, photos and logos — and by when?'],['Design reference / brand assets',!!facts.reference,'Can you share examples you like, plus logo and brand colours if they exist?'],['Acceptance criteria / sign-off',has(/\b(sign.?off|approve|acceptance|review|revisions?)\b/),'How will we know it is done — who reviews, and how many revision rounds?'],['Hosting & domain',!!facts.hosting,'Who owns hosting and the domain, and who sets them up?'],['Maintenance after launch',has(/\b(maintenance|support|updates?|look after|ongoing)\b/),'Who maintains it after launch, and is that in scope?']];
-  MISS.forEach(([n,ok,q])=>{if(!ok){M.push({t:n,e:'not stated in the message'});if(!Q.includes(q))Q.push(q);}});
-  // Score: coverage of the 10 essentials, minus vagueness penalty
-  const covered=MISS.filter(x=>x[1]).length;
-  const score=Math.max(5,Math.min(98,Math.round(covered/MISS.length*100-U.length*3)));
-  const verdict=score>=75?'Strong brief — only a few gaps to close before quoting.':score>=45?'Usable starting point — clarify the items below before agreeing scope or price.':'High risk of misunderstanding — do not quote until the questions below are answered.';
-  return{confirmed:C,unclear:U,missing:M,questions:Q.slice(0,8),score,verdict,covered,total:MISS.length};
-}
-function buildBrief(r){
-  const lines=['# Project brief — generated by BriefReady','','**Clarity score:** '+r.score+'/100 ('+r.covered+' of '+r.total+' essentials covered)','', '## Confirmed'];
-  r.confirmed.forEach(i=>lines.push('- '+i.t+'  \n  Source: '+i.e));
-  if(r.unclear.length){lines.push('','## Unclear — needs a decision');r.unclear.forEach(i=>lines.push('- '+i.t));}
-  if(r.missing.length){lines.push('','## Missing — not in the message');r.missing.forEach(i=>lines.push('- '+i.t));}
-  if(r.questions.length){lines.push('','## Questions for the client');r.questions.forEach((q,i)=>lines.push((i+1)+'. '+q));}
-  lines.push('','## Original message','',lastText);
-  return lines.join('\n');
-}
+// Engine (esc, isAnalysable, analyseBrief, buildBrief) loads from engine.js — single source of truth.
 
 function render(d){
   document.getElementById('resEmpty').style.display='none';
   const c=document.getElementById('resContent');c.style.display='flex';c.style.flexDirection='column';
   document.getElementById('resTs').textContent='Analysed · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+d.covered+'/'+d.total+' essentials covered';
   document.getElementById('scoreNum').textContent=d.score;
-  document.getElementById('scoreFill').style.width=d.score+'%';
+  const sfill=document.getElementById('scoreFill');sfill.style.width=d.score+'%';sfill.setAttribute('aria-valuenow',d.score);
   document.getElementById('scoreVerdict').textContent=d.verdict;
   const rows=document.getElementById('clsRows');rows.innerHTML='';
   [{key:'confirmed',lbl:'Confirmed',cls:'bc',ic:'✓'},{key:'unclear',lbl:'Unclear',cls:'bu',ic:'?'},{key:'missing',lbl:'Missing',cls:'bm',ic:'—'}]
@@ -752,7 +708,7 @@ function render(d){
 }
 
 function resetDemo(){
-  lastResult=null;lastText='';clearInput();
+  lastResult=null;lastText='';clearInput();clearHistory(true);
   document.getElementById('resEmpty').style.display='flex';
   document.getElementById('resContent').style.display='none';
 }
@@ -762,40 +718,45 @@ function copyText(txt,msg){
   else fallbackCopy(txt,msg);
 }
 function fallbackCopy(txt,msg){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg);}catch(e){toast('Copy failed — use Download .md instead.');}ta.remove();}
-function copyBrief(){copyText(lastResult?buildBrief(lastResult):'','Brief copied — paste it anywhere');}
+function copyBrief(){copyText(lastResult?buildBrief(lastResult,lastText):'','Brief copied — paste it anywhere');}
 function copyQuestions(){copyText(lastResult&&lastResult.questions.length?lastResult.questions.map((q,i)=>(i+1)+'. '+q).join('\n'):'','Questions copied');}
 function downloadBrief(){
   if(!lastResult){toast('Nothing to download yet — run an analysis first.');return;}
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([buildBrief(lastResult)],{type:'text/markdown'}));
+  a.href=URL.createObjectURL(new Blob([buildBrief(lastResult,lastText)],{type:'text/markdown'}));
   a.download='briefready-brief.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Brief downloaded');
 }
 // History — last 6 analyses, kept only in this browser
 function saveHistory(txt,r){
   let h=[];try{h=JSON.parse(localStorage.getItem('br-hist')||'[]');}catch(e){}
   h.unshift({txt,score:r.score,when:Date.now()});h=h.slice(0,6);
-  try{localStorage.setItem('br-hist',JSON.stringify(h));}catch(e){}
+  try{localStorage.setItem('br-hist',JSON.stringify(h));}catch(e){toast('History is full — this analysis will not be saved.');}
   renderHistory();
 }
+function clearHistory(silent){try{localStorage.removeItem('br-hist');}catch(e){}renderHistory();if(!silent)toast('History cleared');}
+function removeHistory(idx){let h=[];try{h=JSON.parse(localStorage.getItem('br-hist')||'[]');}catch(e){}h.splice(idx,1);try{localStorage.setItem('br-hist',JSON.stringify(h));}catch(e){toast('Could not update history.');}renderHistory();}
 function renderHistory(){
   let h=[];try{h=JSON.parse(localStorage.getItem('br-hist')||'[]');}catch(e){}
   const w=document.getElementById('histWrap'),row=document.getElementById('histRow');
   if(!h.length){w.style.display='none';return;}
   w.style.display='block';row.innerHTML='';
-  h.forEach(item=>{
+  h.forEach((item,idx)=>{
     const b=document.createElement('button');b.type='button';b.className='btn-sm hist-chip';
-    b.textContent=item.score+'/100 · '+item.txt.slice(0,34)+'…';b.title=item.txt;
+    b.textContent=item.score+'/100 · '+Array.from(item.txt).slice(0,34).join('')+'…';b.title=item.txt;
     b.onclick=()=>{inp.value=item.txt;cc.textContent=item.txt.length;runAnalysis();};
-    row.appendChild(b);
+    const x=document.createElement('button');x.type='button';x.className='btn-sm';x.textContent='×';x.title='Remove';x.setAttribute('aria-label','Remove this analysis');
+    x.onclick=ev=>{ev.stopPropagation();removeHistory(idx);};
+    const wrap=document.createElement('span');wrap.style.display='inline-flex';wrap.style.gap='.3rem';wrap.style.alignItems='center';
+    wrap.appendChild(b);wrap.appendChild(x);row.appendChild(wrap);
   });
 }
 renderHistory();
-// Ctrl/Cmd+Enter analyses from anywhere in the textarea
-inp.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')runAnalysis();});
+// Ctrl/Cmd+Enter analyses from anywhere on the page
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runAnalysis();}});
 
 let toastTimer=0;
 function toast(msg){
-  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.toggle('toast-long',msg.length>60);t.classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2000);
 }
 </script>
