@@ -43,10 +43,10 @@ const french = analyseBrief("J'ai besoin d'un site vitrine pour ma boulangerie, 
 check('non-English input returns a structured result', Array.isArray(french.confirmed) && Array.isArray(french.unclear) && Array.isArray(french.missing) && french.score >= 1);
 
 // Currencies beyond $ must be detected AND cited in their own words
-['Budget is £3,000 for the shop site.', 'Budget \u20AC2,500 for the shop site.', 'Budget \u20B950,000 for the shop site.', 'Budget Rs. 5,000 for the shop site.'].forEach(s => {
+[['Budget is £3,000 for the shop site.', 'Budget: £3,000'], ['Budget \u20AC2,500 for the shop site.', 'Budget: \u20AC2,500'], ['Budget \u20B950,000 for the shop site.', 'Budget: \u20B950,000'], ['Budget Rs. 5,000 for the shop site.', 'Budget: Rs. 5,000']].forEach(([s, want]) => {
   const r = analyseBrief(s + ' We need a website with 4 pages by June.');
   const b = r.confirmed.find(i => i.t.startsWith('Budget:'));
-  check('budget cited: ' + s.slice(0, 22), !!b && !b.e.includes('quoted in message'), b ? b.t + ' / ' + b.e : 'none');
+  check('budget cited: ' + s.slice(0, 22), !!b && b.t === want && !b.e.includes('quoted in message'), b ? b.t + ' / ' + b.e : 'none');
 });
 
 // Both date orders must count as a stated deadline
@@ -74,6 +74,13 @@ check('vague cost words without figures stay uncovered', analyseBrief('Keep cost
   const r = analyseBrief(s);
   check('deadline form: ' + s.slice(-22), r.confirmed.some(i => i.t === 'Deadline date stated'));
 });
+
+// Alpha-code budgets need a word boundary: "covers 5000" is not "Rs 5000"
+check('covers-figure is not a budget', (() => { const r = analyseBrief('Our site covers 5000 users with 3 pages please.'); return !r.confirmed.some(i => i.t.startsWith('Budget:')) && r.missing.some(i => i.t === 'Budget figure'); })());
+// 24/7 support is availability, not a calendar date
+check('24/7 is not a deadline', (() => { const r = analyseBrief('We need a website with 3 pages and 24/7 support please.'); return r.missing.some(i => i.t === 'Specific deadline') && !r.missing.some(i => i.t === 'Maintenance after launch'); })());
+check('real date survives next to 24/7', analyseBrief('Launch by 15 March with 24/7 support, 3 pages please.').confirmed.some(i => i.t === 'Deadline date stated'));
+check('four rounds of revisions detected', analyseBrief('Need a website with 3 pages and four rounds of revisions please.').confirmed.some(i => i.t.startsWith('Revisions:')));
 
 // Capitalised input must keep its citation (quote lookup is case-insensitive)
 const caps = analyseBrief('We Need A Modern Website With 4 Pages. Contact Form Required. Budget Is Flexible.');

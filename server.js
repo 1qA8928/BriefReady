@@ -81,13 +81,14 @@ const server = http.createServer((req, res) => {
       if (req.method === 'HEAD') { res.end(); return; }
       return res.end('User-agent: *\nDisallow: /\n');
     }
-    if (pathname === '/favicon.ico' || pathname === '/favicon.svg') { res.writeHead(204); return res.end(); }
+    if (pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
 
     const isEngine = pathname === '/engine.js';
-    const file = path.join(ROOT, isEngine ? 'engine.js' : 'index.html');
+    const isIcon = pathname === '/favicon.svg';
+    const file = path.join(ROOT, isEngine ? 'engine.js' : isIcon ? 'favicon.svg' : 'index.html');
     fs.readFile(file, (err, data) => {
       if (err) { res.writeHead(500, { 'Content-Type': 'text/plain' }); return res.end('Server error'); }
-      secureHeaders(res, isEngine ? TYPES['.js'] : TYPES['.html'], isEngine ? undefined : 'no-cache');
+      secureHeaders(res, isEngine ? TYPES['.js'] : isIcon ? TYPES['.svg'] : TYPES['.html'], isEngine || isIcon ? undefined : 'no-cache');
       res.setHeader('Content-Length', data.length);
       if (req.method === 'HEAD') return res.end();
       res.end(data);

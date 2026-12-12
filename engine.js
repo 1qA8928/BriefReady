@@ -14,6 +14,8 @@ function analyseBrief(raw){
   // case-insensitive too — otherwise capitalised input loses its citation.
   const quote=re=>{const src=re instanceof RegExp?re.source:String(re);const m=t.match(new RegExp(src,'i'));return m?'"'+m[0].trim().replace(/\s+/g,' ').slice(0,72)+'"':'quoted in message';};
   const addC=(title,re)=>C.push({t:title,e:quote(re)});
+  // Matches run on lowercased text; restore the client's own capitalisation for titles.
+  const origCase=found=>{const m=t.match(new RegExp(escapeRegExp(found),'i'));return m?m[0]:found;};
   // Deliverables
   const DELIV=[['E-commerce / online store',/\b(online store|e-?commerce|shop|store)\b/],['Website',/\b(web ?site|web ?page|landing page|portfolio site|site)\b/],['Mobile app',/\b(mobile app|ios app|android app|iphone app)\b/],['Web application',/\b(web app|app|application|platform|portal|saas)\b/],['Dashboard / admin panel',/\b(dashboard|admin panel|analytics panel)\b/],['API / integration',/\b(api|integration|integrate)\b/],['Branding / logo',/\b(logo|brand(ing)?|identity)\b/],['Redesign',/\b(re ?design|revamp|refresh|update (the|our|my) (site|app))\b/]];
   DELIV.forEach(([n,re])=>{if(has(re))addC(n,re);});
@@ -25,26 +27,29 @@ function analyseBrief(raw){
   // Hard facts
   const facts={};
   const pageN=l.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(pages?|screens?|sections?|products?|items?)\b/);
-  if(pageN){facts.scopeCount=pageN[0];addC('Scope size: '+pageN[0],new RegExp(pageN[0].replace(/\s+/g,'\\s+'),'i'));}
-  const money=l.match(/(\$|£|€|₹|rs\.?|inr|usd|gbp|eur)\s?[\d,]+(\.\d+)?\s?(k|thousand|million)?\b|\b[\d,]+\s?(dollars|pounds|euros|rupees)\b/);
+  if(pageN){const scope=origCase(pageN[0]);facts.scopeCount=scope;addC('Scope size: '+scope,new RegExp(escapeRegExp(scope).replace(/\s+/g,'\\s+'),'i'));}
+  // \b on alpha codes only: symbols can't start inside a word, but "covers 5000"
+  // must not read as "Rs 5000" (and a bound before $/£ would break them entirely).
+  const money=l.match(/(\$|£|€|₹)\s?[\d,]+(\.\d+)?\s?(k|thousand|million)?\b|\b(rs\.?|inr|usd|gbp|eur)\s?[\d,]+(\.\d+)?\s?(k|thousand|million)?\b|\b[\d,]+\s?(dollars|pounds|euros|rupees)\b/);
   // Quote the literal amount found, so £/€/₹/Rs figures cite their own words.
-  if(money){facts.budget=money[0];addC('Budget: '+money[0].trim(),new RegExp(escapeRegExp(money[0].trim()),'i'));}
+  if(money){const spend=origCase(money[0]).trim();facts.budget=spend;addC('Budget: '+spend,new RegExp(escapeRegExp(spend),'i'));}
   // Bare figure next to a budget word ("budget is 2500", "2500 budget") — no symbol needed.
   if(!facts.budget){
     const bare=l.match(/\b(budget|price|costs?)\b.{0,25}?\b(\d[\d,]*)\b|\b(\d[\d,]*)\s+budget\b/);
     if(bare){const num=bare[2]||bare[3];facts.budget=num;addC('Budget: '+num,new RegExp(escapeRegExp(bare[0].trim()),'i'));}
   }
-  const dateHit=has(/\b\d{1,2}(st|nd|rd|th)?[\/\-.]\d{1,2}([\/\-.]\d{2,4})?\b/)||has(/\b(by|before|on)\s+\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/)||has(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(uary|ruary|ch|il|e|y|ust|tember|ober|ember)?\s+\d{1,2}(st|nd|rd|th)?/)||has(/\b(by|before|on|next|this|due)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/)||has(/\b(end|early|mid|middle)\s+of\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/)||has(/\bq[1-4]\b/);
+  // (?!24\/7\b): round-the-clock support is not a calendar date.
+  const dateHit=has(/\b(?!24\/7\b)\d{1,2}(st|nd|rd|th)?[\/\-.]\d{1,2}([\/\-.]\d{2,4})?\b/)||has(/\b(by|before|on)\s+\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/)||has(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(uary|ruary|ch|il|e|y|ust|tember|ober|ember)?\s+\d{1,2}(st|nd|rd|th)?/)||has(/\b(by|before|on|next|this|due)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/)||has(/\b(end|early|mid|middle)\s+of\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/)||has(/\bq[1-4]\b/);
   const durHit=l.match(/\b(in|within|over|take)?\s?\d+\s*(days?|weeks?|months?)\b/);
-  if(dateHit){facts.deadline='date';addC('Deadline date stated',/\b\d{1,2}(st|nd|rd|th)?[\/\-.]\d{1,2}([\/\-.]\d{2,4})?\b|\b(by|before|on)\s+\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(st|nd|rd|th)?|\b(by|before|on|next|this|due)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b(end|early|mid|middle)\s+of\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\bq[1-4]\b/);}
-  else if(durHit){facts.deadline='duration';addC('Timeline: '+durHit[0].trim(),new RegExp(durHit[0].trim().replace(/\s+/g,'\\s+'),'i'));}
+  if(dateHit){facts.deadline='date';addC('Deadline date stated',/\b(?!24\/7\b)\d{1,2}(st|nd|rd|th)?[\/\-.]\d{1,2}([\/\-.]\d{2,4})?\b|\b(by|before|on)\s+\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(st|nd|rd|th)?|\b(by|before|on|next|this|due)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b(end|early|mid|middle)\s+of\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\bq[1-4]\b/);}
+  else if(durHit){const span=origCase(durHit[0]).trim();facts.deadline='duration';addC('Timeline: '+span,new RegExp(escapeRegExp(span).replace(/\s+/g,'\\s+'),'i'));}
   const TECH=['wordpress','react','next.js','vue','angular','shopify','webflow','wix','flutter','react native','ios','android','php','laravel','django','node','python','figma'];
   const techFound=TECH.filter(x=>l.includes(x));
   if(techFound.length){facts.tech=techFound.join(', ');C.push({t:'Tech / platform: '+techFound.join(', '),e:quote(new RegExp(techFound[0].replace('.','\\.'),'i'))});}
   if(has(/\b(customers?|users?|audience|clients?|families|students|visitors|shoppers|patients|members) (are|who|will|ordering|using|can)\b|\b(target audience|aimed at|for (local|young|small business))\b/)){facts.audience=1;C.push({t:'Target audience mentioned',e:quote(/\b(customers?|users?|audience|clients?|families)[^.]{0,40}/)});}
   if(has(/\b(we|i)('ll| will) (provide|supply|send|give)\b|\bcontent (is )?(ready|provided)\b|\bphotos? and text\b/)){facts.content=1;C.push({t:'Content / assets provided by client',e:quote(/\b(we|i)('ll| will) (provide|supply|send)[^.]{0,30}|\bphotos? and text\b/)});}
   if(has(/\bhosting\b|\bdomain\b|\bserver\b/)){facts.hosting=1;C.push({t:'Hosting / domain mentioned',e:quote(/\b(hosting|domain|server)\b/)});}
-  const rev=l.match(/\b(\d+|one|two|three)\s+rounds? of revisions?\b|\bunlimited revisions?\b/);
+  const rev=l.match(/\b(\d+|one|two|three|four|five|six)\s+rounds? of revisions?\b|\bunlimited revisions?\b/);
   if(rev){facts.revisions=rev[0];C.push({t:'Revisions: '+rev[0].trim(),e:quote(/revisions?/)});}
   if(has(/\blike (the )?(apple|stripe|airbnb|amazon|spotify|notion)\b|\bsimilar to\b|\bexample(s)?:/)){facts.reference=1;C.push({t:'Design reference given',e:quote(/\blike [^.]{0,30}|\bsimilar to [^.]{0,30}/)});}
   // Unclear — vague language actually present in the text
