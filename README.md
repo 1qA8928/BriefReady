@@ -11,11 +11,17 @@ Paste a request exactly as you received it. BriefReady shows what is **confirmed
 
 · [Source code](https://github.com/1qA8928/BriefReady) · Built for freelancers and small teams.
 
+## Live Demo
+
+**Live app:** https://briefready-lzjt.onrender.com/
+
+Open the link in any browser. No install is needed. The first load may take about a minute if the server was asleep.
+
 ## Screenshots
 
-![BriefReady hero](frontend/docs/shot-hero.png)
+![BriefReady hero](<img width="1895" height="972" alt="Screenshot 2026-12-13 221910" src="https://github.com/user-attachments/assets/fd0f5eb4-a6b8-4510-8c20-71dc1def2cf2" />)
 
-![BriefReady analysis](frontend/docs/shot-results.png)
+![BriefReady analysis](<img width="1893" height="977" alt="Screenshot 2026-12-13 222038" src="https://github.com/user-attachments/assets/2287967d-f727-4b7a-bba3-5490f9265571" />)
 
 ## Why it exists
 
