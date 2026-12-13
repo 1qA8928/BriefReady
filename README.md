@@ -104,11 +104,11 @@ MIT — see [LICENSE](./LICENSE).
 - **Open to your network.** The server listens on `127.0.0.1` (this computer only). To share with a phone on the same Wi-Fi, set `HOST=0.0.0.0` (`$env:HOST="0.0.0.0"` in PowerShell, `HOST=0.0.0.0 npm start` on macOS/Linux), then open `http://<your-ip>:4173`. Combine it with `BRIEFREADY_TOKEN` so strangers cannot open it.
 - **Blank page.** Use Chrome or Edge. Open `http://localhost:4173` from the address bar.
 - **"Too short to analyse."** Paste at least a sentence or two (12+ characters).
-- **"npm cannot be loaded / running scripts is disabled."** Windows blocked npm's PowerShell shim. Run the server directly instead — it does exactly what `npm start` does:
+- **"npm cannot be loaded / running scripts is disabled."** Windows blocked npm's PowerShell shim (`npm.ps1`). Use the `.cmd` shim instead — everything else is identical:
   ```powershell
-  node server.js
+  npm.cmd start
   ```
-  (Or use the full shim name: `npm.cmd start`.)
+  (Or skip npm entirely: `node backend/server.js`.)
 
 ## For reviewers and judges
 
