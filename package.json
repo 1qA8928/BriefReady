@@ -1,20 +1,12 @@
 {
   "name": "briefready",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Scope clarity tool for freelancers — paste a client message, see what is confirmed, unclear and missing.",
+  "description": "Scope clarity tool for freelancers — paste a client message, get an editable brief, checklist and client questions.",
   "license": "MIT",
-  "author": "1qA8928",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/1qA8928/BriefReady.git"
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "keywords": ["brief", "scope", "freelancer", "client", "clarity", "scoping"],
+  "engines": { "node": ">=18" },
   "scripts": {
-    "start": "node backend/server.js",
-    "test": "node frontend/test-engine.cjs"
+    "start": "node server.js",
+    "test": "node --test test/engine.test.js test/api.test.js"
   }
 }
