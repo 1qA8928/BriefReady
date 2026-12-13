@@ -9,9 +9,9 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://raw.githubusercontent.com/1qA8928/BriefReady/main/frontend/docs/og-card.png">
 <meta property="og:image:alt" content="BriefReady — turn vague requests into clear agreements">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="description" content="BriefReady — paste a client message, see what is confirmed, unclear and missing.">
-<meta name="theme-color" content="#F5F2EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#FAF8F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
 <script>try{var t=localStorage.getItem("br-t");if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,7 @@
   --sand:    #DAD6CD;
 
   /* Light mode */
-  --bg:          #F5F2EE;
+  --bg:          #FAF8F3;
   --glass-bg:    rgba(255,255,255,0.6);
   --glass-border:rgba(31,30,28,0.14);
   --glass-shadow:0 8px 32px rgba(31,30,28,0.07), 0 1px 0 rgba(255,255,255,0.5) inset;
@@ -35,7 +35,7 @@
   --text2:       rgba(31,30,28,0.55);
   --text3:       rgba(31,30,28,0.32);
   --logo-color:  #1F1E1C;
-  --nav-bg:      rgba(245,242,238,0.88);
+  --nav-bg:      rgba(250,248,243,0.88);
   --nav-border:  rgba(31,30,28,0.1);
 
   --pc-bg:  rgba(58,79,209,0.08);  --pc-txt:#3A4FD1;  --pc-bdr:rgba(58,79,209,0.2);
@@ -593,7 +593,7 @@ window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{
       c=mix(vec3(.07,.07,.09),vec3(.23,.31,.82),f*.65);
     } else {
       /* light: paper-white bg → indigo-blue blobs, same palette */
-      c=mix(vec3(.96,.95,.93),vec3(.22,.30,.80),f*.7);
+      c=mix(vec3(.98,.973,.953),vec3(.22,.30,.80),f*.7);
     }
     gl_FragColor=vec4(c,f*.4+.01);
   }`;
