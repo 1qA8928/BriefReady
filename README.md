@@ -19,12 +19,11 @@ Open the link in any browser. No install is needed. The first load may take abou
 
 ## Screenshots
 
-![BriefReady hero](<img width="1895" height="972" alt="BriefReady hero" src="https://github.com/user-attachments/assets/776a7cf3-6b7a-4298-a2b0-b3a5c2e4bc43" />
+<img width="1895" height="972" alt="BriefReady hero" src="https://github.com/user-attachments/assets/776a7cf3-6b7a-4298-a2b0-b3a5c2e4bc43" />
 
-)
 
-![BriefReady analysis](<img width="1893" height="977" alt="BriefReady Analysis" src="https://github.com/user-attachments/assets/338191e5-5060-4bb6-bacc-a6f19fe80a07" />
-)
+<img width="1893" height="977" alt="BriefReady Analysis" src="https://github.com/user-attachments/assets/f1acbe44-470f-41b8-a901-5f2f8230bb1c" />
+
 
 ## Why it exists
 
