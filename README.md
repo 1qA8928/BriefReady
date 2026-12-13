@@ -9,20 +9,13 @@
 
 Paste a request exactly as you received it. BriefReady shows what is **confirmed**, what is **unclear**, and what is **missing**. Every finding quotes the client's own words. You also get a clarity score (1–100) and the questions to send back.
 
-**[Try it live](https://1qa8928.github.io/BriefReady/)** · [Source code](https://github.com/1qA8928/BriefReady) · Built for freelancers and small teams.
+· [Source code](https://github.com/1qA8928/BriefReady) · Built for freelancers and small teams.
 
 ## Screenshots
 
 ![BriefReady hero](frontend/docs/shot-hero.png)
 
 ![BriefReady analysis](frontend/docs/shot-results.png)
-
-## Try it
-
-1. Open the [live demo](https://1qa8928.github.io/BriefReady/), click **Load sample**, then **Analyse**. You'll see three groups, a score, and follow-up questions.
-2. Click **Load sample** again to try the other examples (vague, detailed, in-between).
-3. Or paste your own message and press **Ctrl+Enter**.
-4. To run the tests, use `npm test`. It should end with `All checks passed.` On Windows, see [Troubleshooting](#troubleshooting) if PowerShell blocks it.
 
 ## Why it exists
 
@@ -103,17 +96,17 @@ BriefReady/
 ## Security and hardening
 
 - **Allow-list only:** the server serves just the files it needs, so source files and `.git` return **404**.
-- **No network calls:** the page sets a strict Content-Security-Policy with `connect-src 'none'`, so it cannot send your data anywhere.
+- **No data requests:** the page sets a strict Content-Security-Policy with `connect-src 'none'`, so it cannot send your data anywhere.
 - **Rate limiting:** 120 requests per minute per IP by default, then `429`. Change it with `RATE_LIMIT`.
 - **Escaped output:** all user text is HTML-escaped before it is displayed.
 
-## Testing
+## Tests
 
 ```bash
 npm test
 ```
 
-This runs 46 engine checks (scoring, evidence quotes, date and quantity detection, escaping, brief generation) and 9 server tests (allow-list, headers, methods, rate limit, token lock). The same command runs in CI on Node 18, 20 and 22 for every push.
+It should end with `All checks passed.` and show 46 engine checks and 9 server tests.
 
 ## Limitations
 
