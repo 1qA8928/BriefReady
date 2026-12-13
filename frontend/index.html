@@ -331,26 +331,10 @@ footer{padding:2.5rem 0;border-top:1px solid var(--border);}
 <nav>
   <div class="nav-inner">
 
-    <!-- ── LOGO: single inline SVG, full coordinate control ── -->
-    <!-- The wordmark is "BriefReady" in Poppins 800.
-         The R's diagonal leg is erased by a bg-coloured stroke, then
-         a tick (short dip then long up-right sweep) is drawn through
-         the centre of the R — exactly matching the uploaded wordmark. -->
-    <a href="#hero" class="nav-logo" aria-label="BriefReady">
-      <!--
-        Logo analysis from uploaded image:
-        - Full "BriefReady" in Poppins 800, one wordmark
-        - The R is completely intact (stem + bowl + leg all present)
-        - A brush-style checkmark is OVERLAID on the R:
-            · starts from upper-LEFT of the R (near where stem meets bowl, top area)
-            · swings DOWN to roughly the bottom-centre of the R (the dip/pivot)
-            · sweeps UP-RIGHT, exiting ABOVE the cap-height on the right side
-        - The tick is drawn ON TOP of the R, crossing over the leg diagonally
-        - Stroke is thick, brush-like, same dark colour as the text
-      -->
+    <!-- LOGO: single inline SVG wordmark. -->
+    <!-- Plain "BriefReady" text in Poppins 800. No overlay, no raster assets. -->
       <svg class="logo-svg" viewBox="0 0 320 48" xmlns="http://www.w3.org/2000/svg">
         <text class="lf" font-family="Poppins,sans-serif" font-weight="800" font-size="40" y="38" letter-spacing="-1.2">BriefReady</text>
-        <path class="ls" d="M112 16 L125 40 L149 7" stroke-width="6" fill="none"/>
       </svg>
     </a>
 
