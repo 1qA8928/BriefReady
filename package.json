@@ -1,12 +1,26 @@
 {
   "name": "briefready",
-  "version": "2.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Scope clarity tool for freelancers — paste a client message, get an editable brief, checklist and client questions.",
+  "description": "Scope clarity tool for freelancers — paste a client message, see what is confirmed, unclear and missing, with sourced findings, a clarity score and questions for the client.",
   "license": "MIT",
-  "engines": { "node": ">=18" },
+  "author": "1qA8928",
+  "homepage": "https://1qa8928.github.io/BriefReady/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1qA8928/BriefReady.git"
+  },
+  "bugs": {
+    "url": "https://github.com/1qA8928/BriefReady/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["brief", "scope", "freelancer", "client", "clarity", "scoping", "requirements"],
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test test/engine.test.js test/api.test.js"
+    "start": "node backend/server.js",
+    "test": "npm run test:engine && npm run test:server",
+    "test:engine": "node frontend/test-engine.cjs",
+    "test:server": "node --test backend/server.test.cjs"
   }
 }
